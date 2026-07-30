@@ -20,6 +20,7 @@ enum class Phase { SETUP, PREP, RUNNING, FINISHED }
 data class UiState(
     val phase: Phase = Phase.SETUP,
     val minutesInput: String = "",
+    val roundSecondsInput: String = "",
     val totalMinutes: Int = 0,
     val currentMinute: Int = 1,
     val minuteProgress: Float = 0f,
@@ -33,16 +34,24 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = PrefsRepository(application)
     private val signalPlayer = SignalPlayer()
 
-    private val _uiState = MutableStateFlow(UiState(minutesInput = prefs.getLastMinutes().toString()))
+    private val _uiState = MutableStateFlow(
+        UiState(
+            minutesInput = prefs.getLastMinutes().toString(),
+            roundSecondsInput = prefs.getLastRoundSeconds().toString(),
+        )
+    )
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     private var timerJob: Job? = null
 
-    // elapsedRealtime() timestamp at which the current prep countdown / minute ends.
+    // elapsedRealtime() timestamp at which the current prep countdown / round ends.
     private var phaseDeadline: Long = 0L
     private var pausedAt: Long = 0L
 
-    // Which of the 3-2-1 warning seconds have already fired for the current prep/minute window.
+    // Duration of one round, in milliseconds. Set from user input at start().
+    private var roundDurationMs: Long = PrefsRepository.DEFAULT_ROUND_SECONDS * 1000L
+
+    // Which of the 3-2-1 warning seconds have already fired for the current prep/round window.
     private val warnedSeconds = mutableSetOf<Int>()
 
     fun onMinutesInputChange(value: String) {
@@ -51,9 +60,19 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun onRoundSecondsInputChange(value: String) {
+        if (value.length <= 4 && value.all { it.isDigit() }) {
+            _uiState.update { it.copy(roundSecondsInput = value) }
+        }
+    }
+
     fun start() {
         val minutes = _uiState.value.minutesInput.toIntOrNull()?.coerceIn(1, 999) ?: return
+        val roundSeconds = _uiState.value.roundSecondsInput.toIntOrNull()
+            ?.coerceIn(MIN_ROUND_SECONDS, MAX_ROUND_SECONDS) ?: return
         prefs.setLastMinutes(minutes)
+        prefs.setLastRoundSeconds(roundSeconds)
+        roundDurationMs = roundSeconds * 1000L
         warnedSeconds.clear()
         phaseDeadline = SystemClock.elapsedRealtime() + PREP_MS
         _uiState.update {
@@ -62,6 +81,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
                 totalMinutes = minutes,
                 currentMinute = 1,
                 minuteProgress = 0f,
+                minuteSecondsElapsed = 0,
                 prepSecondsLeft = PREP_SECONDS,
                 isPaused = false,
             )
@@ -103,8 +123,9 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
             if (isPrep) {
                 _uiState.update { it.copy(prepSecondsLeft = secondsLeft) }
             } else {
-                val progress = 1f - (msLeft.toFloat() / MINUTE_MS)
-                val elapsedSeconds = ((MINUTE_MS - msLeft) / 1000).toInt().coerceIn(0, 59)
+                val progress = 1f - (msLeft.toFloat() / roundDurationMs)
+                val maxElapsedSeconds = (roundDurationMs / 1000).toInt().coerceAtLeast(1) - 1
+                val elapsedSeconds = ((roundDurationMs - msLeft) / 1000).toInt().coerceIn(0, maxElapsedSeconds)
                 _uiState.update {
                     it.copy(minuteProgress = progress.coerceIn(0f, 1f), minuteSecondsElapsed = elapsedSeconds)
                 }
@@ -116,7 +137,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         warnedSeconds.clear()
         if (isPrep) {
             signalPlayer.playStartTone()
-            phaseDeadline = now + MINUTE_MS
+            phaseDeadline = now + roundDurationMs
             _uiState.update {
                 it.copy(
                     phase = Phase.RUNNING,
@@ -132,10 +153,12 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         val nextMinute = state.currentMinute + 1
         if (nextMinute > state.totalMinutes) {
             timerJob?.cancel()
+            val totalSeconds = (state.totalMinutes * roundDurationMs / 1000L).toInt()
+            prefs.recordCompletedWorkout(totalSeconds)
             _uiState.update { it.copy(phase = Phase.FINISHED, minuteProgress = 1f) }
         } else {
             signalPlayer.playStartTone()
-            phaseDeadline = now + MINUTE_MS
+            phaseDeadline = now + roundDurationMs
             _uiState.update { it.copy(currentMinute = nextMinute, minuteProgress = 0f, minuteSecondsElapsed = 0) }
         }
     }
@@ -157,13 +180,18 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
     fun stop() {
         timerJob?.cancel()
         warnedSeconds.clear()
-        _uiState.value = UiState(minutesInput = prefs.getLastMinutes().toString())
+        _uiState.value = freshSetupState()
     }
 
     fun acknowledgeFinished() {
         timerJob?.cancel()
-        _uiState.value = UiState(minutesInput = prefs.getLastMinutes().toString())
+        _uiState.value = freshSetupState()
     }
+
+    private fun freshSetupState() = UiState(
+        minutesInput = prefs.getLastMinutes().toString(),
+        roundSecondsInput = prefs.getLastRoundSeconds().toString(),
+    )
 
     override fun onCleared() {
         timerJob?.cancel()
@@ -174,8 +202,9 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         private const val TICK_MS = 100L
         private const val PREP_SECONDS = 10
         private const val PREP_MS = PREP_SECONDS * 1000L
-        private const val MINUTE_MS = 60_000L
         private const val WARNING_SECONDS = 3
+        private const val MIN_ROUND_SECONDS = 5
+        private const val MAX_ROUND_SECONDS = 3600
         private val ACTIVE_PHASES = setOf(Phase.PREP, Phase.RUNNING)
     }
 }

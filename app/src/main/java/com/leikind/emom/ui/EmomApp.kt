@@ -23,6 +23,8 @@ fun EmomApp(viewModel: EmomViewModel = viewModel()) {
             Phase.SETUP -> SetupScreen(
                 minutesInput = uiState.minutesInput,
                 onMinutesInputChange = viewModel::onMinutesInputChange,
+                roundSecondsInput = uiState.roundSecondsInput,
+                onRoundSecondsInputChange = viewModel::onRoundSecondsInputChange,
                 onStart = viewModel::start,
             )
 

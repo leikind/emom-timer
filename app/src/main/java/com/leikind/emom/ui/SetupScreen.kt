@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.sp
 fun SetupScreen(
     minutesInput: String,
     onMinutesInputChange: (String) -> Unit,
+    roundSecondsInput: String,
+    onRoundSecondsInputChange: (String) -> Unit,
     onStart: () -> Unit,
 ) {
     Column(
@@ -57,12 +59,30 @@ fun SetupScreen(
             modifier = Modifier.fillMaxWidth(),
         )
 
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Round duration (seconds)",
+            style = MaterialTheme.typography.bodyLarge,
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedTextField(
+            value = roundSecondsInput,
+            onValueChange = onRoundSecondsInputChange,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
         Spacer(modifier = Modifier.height(32.dp))
 
         val minutes = minutesInput.toIntOrNull()
+        val roundSeconds = roundSecondsInput.toIntOrNull()
         Button(
             onClick = onStart,
-            enabled = minutes != null && minutes > 0,
+            enabled = minutes != null && minutes > 0 && roundSeconds != null && roundSeconds > 0,
             modifier = Modifier.fillMaxWidth().height(56.dp),
         ) {
             Text("Start", fontSize = 18.sp)
