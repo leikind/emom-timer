@@ -20,7 +20,7 @@ class SignalPlayer {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     fun playWarningBeep() {
-        playSamples(generateTone(frequencyHz = 523.25, durationMs = 90, amplitude = 0.3)) // C5
+        playSamples(generateTone(frequencyHz = 880.00, durationMs = 160, amplitude = 0.7)) // A5
     }
 
     fun playStartTone() {

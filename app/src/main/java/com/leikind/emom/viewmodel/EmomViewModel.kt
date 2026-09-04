@@ -25,8 +25,12 @@ data class UiState(
     val currentMinute: Int = 1,
     val minuteProgress: Float = 0f,
     val minuteSecondsElapsed: Int = 0,
+    val minuteSecondsLeft: Int = 0,
     val prepSecondsLeft: Int = 0,
     val isPaused: Boolean = false,
+    val soundEnabled: Boolean = true,
+    val totalWorkouts: Int = 0,
+    val totalWorkoutMinutes: Int = 0,
 )
 
 class EmomViewModel(application: Application) : AndroidViewModel(application) {
@@ -38,6 +42,9 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         UiState(
             minutesInput = prefs.getLastMinutes().toString(),
             roundSecondsInput = prefs.getLastRoundSeconds().toString(),
+            soundEnabled = prefs.isSoundEnabled(),
+            totalWorkouts = prefs.getTotalWorkouts(),
+            totalWorkoutMinutes = prefs.getTotalMinutes(),
         )
     )
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
@@ -82,6 +89,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
                 currentMinute = 1,
                 minuteProgress = 0f,
                 minuteSecondsElapsed = 0,
+                minuteSecondsLeft = 0,
                 prepSecondsLeft = PREP_SECONDS,
                 isPaused = false,
             )
@@ -113,10 +121,20 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun playWarningBeep() {
+        if (_uiState.value.soundEnabled) signalPlayer.playWarningBeep()
+    }
+
+    private fun playStartTone() {
+        if (_uiState.value.soundEnabled) signalPlayer.playStartTone()
+    }
+
     private fun tickCountdown(msLeft: Long, now: Long, isPrep: Boolean, state: UiState) {
         val secondsLeft = ((msLeft + 999) / 1000).toInt().coerceAtLeast(0)
-        if (secondsLeft in 1..WARNING_SECONDS && warnedSeconds.add(secondsLeft)) {
-            signalPlayer.playWarningBeep()
+        // The 3-2-1 warning announces the next round, so the final round gets none.
+        val isLastRound = !isPrep && state.currentMinute >= state.totalMinutes
+        if (!isLastRound && secondsLeft in 1..WARNING_SECONDS && warnedSeconds.add(secondsLeft)) {
+            playWarningBeep()
         }
 
         if (msLeft > 0) {
@@ -127,7 +145,11 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
                 val maxElapsedSeconds = (roundDurationMs / 1000).toInt().coerceAtLeast(1) - 1
                 val elapsedSeconds = ((roundDurationMs - msLeft) / 1000).toInt().coerceIn(0, maxElapsedSeconds)
                 _uiState.update {
-                    it.copy(minuteProgress = progress.coerceIn(0f, 1f), minuteSecondsElapsed = elapsedSeconds)
+                    it.copy(
+                        minuteProgress = progress.coerceIn(0f, 1f),
+                        minuteSecondsElapsed = elapsedSeconds,
+                        minuteSecondsLeft = secondsLeft,
+                    )
                 }
             }
             return
@@ -136,7 +158,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         // Deadline reached: advance to the next segment.
         warnedSeconds.clear()
         if (isPrep) {
-            signalPlayer.playStartTone()
+            playStartTone()
             phaseDeadline = now + roundDurationMs
             _uiState.update {
                 it.copy(
@@ -144,6 +166,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
                     currentMinute = 1,
                     minuteProgress = 0f,
                     minuteSecondsElapsed = 0,
+                    minuteSecondsLeft = 0,
                     prepSecondsLeft = 0,
                 )
             }
@@ -155,12 +178,25 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
             timerJob?.cancel()
             val totalSeconds = (state.totalMinutes * roundDurationMs / 1000L).toInt()
             prefs.recordCompletedWorkout(totalSeconds)
-            _uiState.update { it.copy(phase = Phase.FINISHED, minuteProgress = 1f) }
+            _uiState.update {
+                it.copy(
+                    phase = Phase.FINISHED,
+                    minuteProgress = 1f,
+                    totalWorkouts = prefs.getTotalWorkouts(),
+                    totalWorkoutMinutes = prefs.getTotalMinutes(),
+                )
+            }
         } else {
-            signalPlayer.playStartTone()
+            playStartTone()
             phaseDeadline = now + roundDurationMs
-            _uiState.update { it.copy(currentMinute = nextMinute, minuteProgress = 0f, minuteSecondsElapsed = 0) }
+            _uiState.update { it.copy(currentMinute = nextMinute, minuteProgress = 0f, minuteSecondsElapsed = 0, minuteSecondsLeft = 0) }
         }
+    }
+
+    fun toggleSound() {
+        val enabled = !_uiState.value.soundEnabled
+        prefs.setSoundEnabled(enabled)
+        _uiState.update { it.copy(soundEnabled = enabled) }
     }
 
     fun pause() {

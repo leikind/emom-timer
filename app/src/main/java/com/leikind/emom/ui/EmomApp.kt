@@ -33,6 +33,7 @@ fun EmomApp(viewModel: EmomViewModel = viewModel()) {
                 onPause = viewModel::pause,
                 onResume = viewModel::resume,
                 onStop = viewModel::stop,
+                onToggleSound = viewModel::toggleSound,
             )
 
             Phase.FINISHED -> FinishedScreen(
