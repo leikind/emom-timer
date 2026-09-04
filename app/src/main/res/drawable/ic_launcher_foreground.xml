@@ -4,12 +4,21 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Timer ring track -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="6"
-        android:pathData="M54,54 m-30,0 a30,30 0 1,1 60,0 a30,30 0 1,1 -60,0" />
+        android:strokeColor="#4DD7A86E"
+        android:strokeWidth="9"
+        android:pathData="M54,54 m-27,0 a27,27 0 1,1 54,0 a27,27 0 1,1 -54,0" />
+    <!-- Elapsed arc: three quarters of the minute -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M54,54 L54,32 L60,32 L60,48 L72,54 L69,60 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#FFD7A86E"
+        android:strokeWidth="9"
+        android:strokeLineCap="round"
+        android:pathData="M54,27 a27,27 0 1,1 -27,27" />
+    <!-- Every-minute burst -->
+    <path
+        android:fillColor="#FFF3E5D8"
+        android:pathData="M57,38 L42,57 L51,57 L48,70 L65,50 L55,50 Z" />
 </vector>
