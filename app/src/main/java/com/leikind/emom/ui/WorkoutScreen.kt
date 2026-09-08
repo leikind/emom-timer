@@ -85,7 +85,7 @@ fun WorkoutScreen(
     }
 
     val overallPercent = if (uiState.totalMinutes > 0) {
-        ((uiState.currentMinute - 1) * 100 / uiState.totalMinutes).coerceIn(0, 100)
+        Math.round(uiState.currentMinute * 100f / uiState.totalMinutes).coerceIn(0, 100)
     } else {
         0
     }
