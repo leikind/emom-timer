@@ -1,6 +1,10 @@
 package com.leikind.emom.ui
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -36,11 +40,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -80,6 +86,26 @@ fun WorkoutScreen(
     } else {
         uiState.minuteProgress
     }
+
+    // A special set recurs every Nth round; the heads-up appears a quarter of a round before it.
+    val specialEvery = uiState.specialEvery
+    val hasSpecial = uiState.specialEnabled && specialEvery > 0
+    val isSpecialRound = hasSpecial && !isPrep && uiState.currentMinute % specialEvery == 0
+    val nextRoundIsSpecial = hasSpecial && !isPrep &&
+        uiState.currentMinute < uiState.totalMinutes &&
+        (uiState.currentMinute + 1) % specialEvery == 0
+    val specialWarning = nextRoundIsSpecial && uiState.minuteProgress >= SPECIAL_WARNING_FRACTION
+
+    val breathTransition = rememberInfiniteTransition(label = "specialBreath")
+    val breath by breathTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 750, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "breath",
+    )
 
     val overallProgress = if (uiState.totalMinutes > 0) {
         ((uiState.currentMinute - 1 + uiState.minuteProgress) / uiState.totalMinutes).coerceIn(0f, 1f)
@@ -122,7 +148,14 @@ fun WorkoutScreen(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                ProgressRing(progress = progress.coerceIn(0f, 1f))
+                ProgressRing(
+                    progress = progress.coerceIn(0f, 1f),
+                    color = if (specialWarning || isSpecialRound) {
+                        MaterialTheme.colorScheme.tertiary
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
+                )
 
                 // No 3-2-1 countdown in the final round: there is no next round to count into.
                 val isLastRound = uiState.currentMinute >= uiState.totalMinutes
@@ -163,6 +196,38 @@ fun WorkoutScreen(
                         androidx.compose.ui.graphics.Color.Unspecified
                     },
                 )
+
+                // The name of the special set hovers over the circle: breathing while it is
+                // being announced, steady once that round is actually running.
+                val bannerText = when {
+                    specialWarning -> "NEXT: ${uiState.specialName.uppercase()}"
+                    isSpecialRound -> uiState.specialName.uppercase()
+                    else -> null
+                }
+                if (bannerText != null) {
+                    val bannerScale = if (specialWarning) 1f + 0.08f * breath else 1f
+                    val bannerAlpha = if (specialWarning) 0.65f + 0.35f * breath else 1f
+                    Text(
+                        text = bannerText,
+                        fontSize = 34.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier
+                            .align(androidx.compose.ui.BiasAlignment(0f, -0.62f))
+                            .graphicsLayer {
+                                scaleX = bannerScale
+                                scaleY = bannerScale
+                                alpha = bannerAlpha
+                            }
+                            // The pill keeps the name legible where it crosses the ring.
+                            .background(
+                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+                                shape = RoundedCornerShape(14.dp),
+                            )
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                    )
+                }
 
                 if (soundIconAlpha.value > 0f) {
                     Icon(
@@ -316,9 +381,9 @@ fun WorkoutScreen(
 }
 
 @Composable
-private fun ProgressRing(progress: Float) {
+private fun ProgressRing(progress: Float, color: Color) {
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
-    val progressColor = MaterialTheme.colorScheme.primary
+    val progressColor = color
 
     Canvas(modifier = Modifier.size(320.dp)) {
         val strokeWidth = 36.dp.toPx()
@@ -369,3 +434,6 @@ private fun ProgressStripe(progress: Float, modifier: Modifier = Modifier) {
 }
 
 private const val COUNTDOWN_SECONDS = 3
+
+// How much of a round is left when the next-set heads-up appears.
+private const val SPECIAL_WARNING_FRACTION = 0.75f

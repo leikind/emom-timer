@@ -4,16 +4,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,6 +28,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.leikind.emom.BuildConfig
+import com.leikind.emom.data.PrefsRepository
 
 @Composable
 fun SetupScreen(
@@ -31,16 +36,31 @@ fun SetupScreen(
     onMinutesInputChange: (String) -> Unit,
     roundSecondsInput: String,
     onRoundSecondsInputChange: (String) -> Unit,
+    specialEnabled: Boolean,
+    onSpecialEnabledChange: (Boolean) -> Unit,
+    specialName: String,
+    onSpecialNameChange: (String) -> Unit,
+    specialEvery: Int,
+    onSpecialEveryChange: (Int) -> Unit,
     onStart: () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(PaddingValues(horizontal = 32.dp)),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
+            Text(
+                text = "v${BuildConfig.VERSION_NAME} \u2014 Yuri Leikind",
+                fontSize = 20.sp,
+                textAlign = TextAlign.Center,
+            )
+
+            Spacer(modifier = Modifier.height(40.dp))
+
             Text(
                 text = "EMOM Timer",
                 fontSize = 32.sp,
@@ -81,6 +101,59 @@ fun SetupScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Special set",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+
+                Switch(
+                    checked = specialEnabled,
+                    onCheckedChange = onSpecialEnabledChange,
+                )
+            }
+
+            if (specialEnabled) {
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = specialName,
+                    onValueChange = onSpecialNameChange,
+                    singleLine = true,
+                    label = { Text("Name") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = "Every Nth set",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    for (every in PrefsRepository.MIN_SPECIAL_EVERY..PrefsRepository.MAX_SPECIAL_EVERY) {
+                        FilterChip(
+                            selected = specialEvery == every,
+                            onClick = { onSpecialEveryChange(every) },
+                            label = { Text(every.toString()) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+
             Spacer(modifier = Modifier.height(32.dp))
 
             val minutes = minutesInput.toIntOrNull()
@@ -93,16 +166,5 @@ fun SetupScreen(
                 Text("Start", fontSize = 18.sp)
             }
         }
-
-        Text(
-            text = "v${BuildConfig.VERSION_NAME} \u2014 Yuri Leikind",
-            fontSize = 20.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .align(androidx.compose.ui.BiasAlignment(0f, -0.55f))
-                .offset(y = (-56).dp)
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-        )
     }
 }

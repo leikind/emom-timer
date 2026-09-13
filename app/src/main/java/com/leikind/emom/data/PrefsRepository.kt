@@ -25,6 +25,24 @@ class PrefsRepository(context: Context) {
         prefs.edit().putBoolean(KEY_SOUND_ENABLED, enabled).apply()
     }
 
+    fun isSpecialSetEnabled(): Boolean = prefs.getBoolean(KEY_SPECIAL_ENABLED, false)
+
+    fun setSpecialSetEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_SPECIAL_ENABLED, enabled).apply()
+    }
+
+    fun getSpecialSetName(): String = prefs.getString(KEY_SPECIAL_NAME, "") ?: ""
+
+    fun setSpecialSetName(name: String) {
+        prefs.edit().putString(KEY_SPECIAL_NAME, name).apply()
+    }
+
+    fun getSpecialSetEvery(): Int = prefs.getInt(KEY_SPECIAL_EVERY, DEFAULT_SPECIAL_EVERY)
+
+    fun setSpecialSetEvery(every: Int) {
+        prefs.edit().putInt(KEY_SPECIAL_EVERY, every).apply()
+    }
+
     fun getTotalWorkouts(): Int = prefs.getInt(KEY_TOTAL_WORKOUTS, 0)
 
     fun getTotalMinutes(): Int = prefs.getInt(KEY_TOTAL_MINUTES, 0)
@@ -42,9 +60,16 @@ class PrefsRepository(context: Context) {
         private const val KEY_LAST_MINUTES = "last_minutes"
         private const val KEY_LAST_ROUND_SECONDS = "last_round_seconds"
         private const val KEY_SOUND_ENABLED = "sound_enabled"
+        private const val KEY_SPECIAL_ENABLED = "special_enabled"
+        private const val KEY_SPECIAL_NAME = "special_name"
+        private const val KEY_SPECIAL_EVERY = "special_every"
         private const val KEY_TOTAL_WORKOUTS = "total_workouts"
         private const val KEY_TOTAL_MINUTES = "total_minutes"
         const val DEFAULT_MINUTES = 20
         const val DEFAULT_ROUND_SECONDS = 60
+        const val DEFAULT_SPECIAL_EVERY = 3
+        const val MIN_SPECIAL_EVERY = 2
+        const val MAX_SPECIAL_EVERY = 5
+        const val MAX_SPECIAL_NAME_LENGTH = 24
     }
 }

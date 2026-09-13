@@ -29,6 +29,9 @@ data class UiState(
     val prepSecondsLeft: Int = 0,
     val isPaused: Boolean = false,
     val soundEnabled: Boolean = true,
+    val specialEnabled: Boolean = false,
+    val specialName: String = "",
+    val specialEvery: Int = PrefsRepository.DEFAULT_SPECIAL_EVERY,
     val totalWorkouts: Int = 0,
     val totalWorkoutMinutes: Int = 0,
 )
@@ -43,6 +46,9 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
             minutesInput = prefs.getLastMinutes().toString(),
             roundSecondsInput = prefs.getLastRoundSeconds().toString(),
             soundEnabled = prefs.isSoundEnabled(),
+            specialEnabled = prefs.isSpecialSetEnabled(),
+            specialName = prefs.getSpecialSetName(),
+            specialEvery = prefs.getSpecialSetEvery(),
             totalWorkouts = prefs.getTotalWorkouts(),
             totalWorkoutMinutes = prefs.getTotalMinutes(),
         )
@@ -73,18 +79,39 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun onSpecialEnabledChange(enabled: Boolean) {
+        _uiState.update { it.copy(specialEnabled = enabled) }
+    }
+
+    fun onSpecialNameChange(value: String) {
+        if (value.length <= PrefsRepository.MAX_SPECIAL_NAME_LENGTH) {
+            _uiState.update { it.copy(specialName = value) }
+        }
+    }
+
+    fun onSpecialEveryChange(every: Int) {
+        _uiState.update { it.copy(specialEvery = every) }
+    }
+
     fun start() {
         val minutes = _uiState.value.minutesInput.toIntOrNull()?.coerceIn(1, 999) ?: return
         val roundSeconds = _uiState.value.roundSecondsInput.toIntOrNull()
             ?.coerceIn(MIN_ROUND_SECONDS, MAX_ROUND_SECONDS) ?: return
         prefs.setLastMinutes(minutes)
         prefs.setLastRoundSeconds(roundSeconds)
+        val enteredName = _uiState.value.specialName.trim()
+        prefs.setSpecialSetEnabled(_uiState.value.specialEnabled)
+        prefs.setSpecialSetName(enteredName)
+        // A blank name would leave the on-screen warning with nothing to announce.
+        val specialName = enteredName.ifEmpty { DEFAULT_SPECIAL_NAME }
+        prefs.setSpecialSetEvery(_uiState.value.specialEvery)
         roundDurationMs = roundSeconds * 1000L
         warnedSeconds.clear()
         phaseDeadline = SystemClock.elapsedRealtime() + PREP_MS
         _uiState.update {
             it.copy(
                 phase = Phase.PREP,
+                specialName = specialName,
                 totalMinutes = minutes,
                 currentMinute = 1,
                 minuteProgress = 0f,
@@ -227,6 +254,12 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
     private fun freshSetupState() = UiState(
         minutesInput = prefs.getLastMinutes().toString(),
         roundSecondsInput = prefs.getLastRoundSeconds().toString(),
+        soundEnabled = prefs.isSoundEnabled(),
+        specialEnabled = prefs.isSpecialSetEnabled(),
+        specialName = prefs.getSpecialSetName(),
+        specialEvery = prefs.getSpecialSetEvery(),
+        totalWorkouts = prefs.getTotalWorkouts(),
+        totalWorkoutMinutes = prefs.getTotalMinutes(),
     )
 
     override fun onCleared() {
@@ -239,6 +272,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         private const val PREP_SECONDS = 10
         private const val PREP_MS = PREP_SECONDS * 1000L
         private const val WARNING_SECONDS = 3
+        private const val DEFAULT_SPECIAL_NAME = "Special"
         private const val MIN_ROUND_SECONDS = 5
         private const val MAX_ROUND_SECONDS = 3600
         private val ACTIVE_PHASES = setOf(Phase.PREP, Phase.RUNNING)

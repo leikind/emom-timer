@@ -25,6 +25,12 @@ fun EmomApp(viewModel: EmomViewModel = viewModel()) {
                 onMinutesInputChange = viewModel::onMinutesInputChange,
                 roundSecondsInput = uiState.roundSecondsInput,
                 onRoundSecondsInputChange = viewModel::onRoundSecondsInputChange,
+                specialEnabled = uiState.specialEnabled,
+                onSpecialEnabledChange = viewModel::onSpecialEnabledChange,
+                specialName = uiState.specialName,
+                onSpecialNameChange = viewModel::onSpecialNameChange,
+                specialEvery = uiState.specialEvery,
+                onSpecialEveryChange = viewModel::onSpecialEveryChange,
                 onStart = viewModel::start,
             )
 
