@@ -82,17 +82,22 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // Persisted as they are edited, the way the sound toggle is, so the configuration
+    // survives leaving the setup screen without ever starting a workout.
     fun onSpecialEnabledChange(enabled: Boolean) {
+        prefs.setSpecialSetEnabled(enabled)
         _uiState.update { it.copy(specialEnabled = enabled) }
     }
 
     fun onSpecialNameChange(value: String) {
         if (value.length <= PrefsRepository.MAX_SPECIAL_NAME_LENGTH) {
+            prefs.setSpecialSetName(value)
             _uiState.update { it.copy(specialName = value) }
         }
     }
 
     fun onSpecialEveryChange(every: Int) {
+        prefs.setSpecialSetEvery(every)
         _uiState.update { it.copy(specialEvery = every) }
     }
 
@@ -103,11 +108,9 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         prefs.setLastMinutes(minutes)
         prefs.setLastRoundSeconds(roundSeconds)
         val enteredName = _uiState.value.specialName.trim()
-        prefs.setSpecialSetEnabled(_uiState.value.specialEnabled)
         prefs.setSpecialSetName(enteredName)
         // A blank name would leave the on-screen warning with nothing to announce.
         val specialName = enteredName.ifEmpty { DEFAULT_SPECIAL_NAME }
-        prefs.setSpecialSetEvery(_uiState.value.specialEvery)
         roundDurationMs = roundSeconds * 1000L
         warnedSeconds.clear()
         specialAnnounced = false
