@@ -1,5 +1,6 @@
 package com.leikind.emom.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,6 +22,8 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun FinishedScreen(
     totalMinutes: Int,
+    totalWorkouts: Int,
+    totalWorkoutMinutes: Int,
     onDone: () -> Unit,
 ) {
     Column(
@@ -39,6 +43,38 @@ fun FinishedScreen(
             text = "$totalMinutes minutes",
             style = MaterialTheme.typography.titleLarge,
         )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // The all-time counters already include the workout that has just been recorded.
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(16.dp),
+                )
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = "All-time stats",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "$totalWorkouts workouts",
+                style = MaterialTheme.typography.bodyLarge,
+            )
+
+            Text(
+                text = "$totalWorkoutMinutes minutes",
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
 
         Spacer(modifier = Modifier.height(48.dp))
 
