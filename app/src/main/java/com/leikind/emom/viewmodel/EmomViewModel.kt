@@ -67,6 +67,9 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
     // Which of the 3-2-1 warning seconds have already fired for the current prep/round window.
     private val warnedSeconds = mutableSetOf<Int>()
 
+    // Whether the heads-up for an upcoming special set has already fired in this round.
+    private var specialAnnounced = false
+
     fun onMinutesInputChange(value: String) {
         if (value.length <= 4 && value.all { it.isDigit() }) {
             _uiState.update { it.copy(minutesInput = value) }
@@ -107,6 +110,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         prefs.setSpecialSetEvery(_uiState.value.specialEvery)
         roundDurationMs = roundSeconds * 1000L
         warnedSeconds.clear()
+        specialAnnounced = false
         phaseDeadline = SystemClock.elapsedRealtime() + PREP_MS
         _uiState.update {
             it.copy(
@@ -156,6 +160,16 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         if (_uiState.value.soundEnabled) signalPlayer.playStartTone()
     }
 
+    private fun playSpecialWarning() {
+        if (_uiState.value.soundEnabled) signalPlayer.playSpecialWarning()
+    }
+
+    private fun nextRoundIsSpecial(state: UiState): Boolean =
+        state.specialEnabled &&
+            state.specialEvery > 0 &&
+            state.currentMinute < state.totalMinutes &&
+            (state.currentMinute + 1) % state.specialEvery == 0
+
     private fun tickCountdown(msLeft: Long, now: Long, isPrep: Boolean, state: UiState) {
         val secondsLeft = ((msLeft + 999) / 1000).toInt().coerceAtLeast(0)
         // The 3-2-1 warning announces the next round, so the final round gets none.
@@ -171,6 +185,13 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
                 val progress = 1f - (msLeft.toFloat() / roundDurationMs)
                 val maxElapsedSeconds = (roundDurationMs / 1000).toInt().coerceAtLeast(1) - 1
                 val elapsedSeconds = ((roundDurationMs - msLeft) / 1000).toInt().coerceIn(0, maxElapsedSeconds)
+                if (!specialAnnounced &&
+                    progress >= SPECIAL_WARNING_FRACTION &&
+                    nextRoundIsSpecial(state)
+                ) {
+                    specialAnnounced = true
+                    playSpecialWarning()
+                }
                 _uiState.update {
                     it.copy(
                         minuteProgress = progress.coerceIn(0f, 1f),
@@ -184,6 +205,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
 
         // Deadline reached: advance to the next segment.
         warnedSeconds.clear()
+        specialAnnounced = false
         if (isPrep) {
             playStartTone()
             phaseDeadline = now + roundDurationMs
@@ -243,6 +265,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
     fun stop() {
         timerJob?.cancel()
         warnedSeconds.clear()
+        specialAnnounced = false
         _uiState.value = freshSetupState()
     }
 
@@ -273,6 +296,8 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         private const val PREP_MS = PREP_SECONDS * 1000L
         private const val WARNING_SECONDS = 3
         private const val DEFAULT_SPECIAL_NAME = "Special"
+        // Shared with WorkoutScreen: the heads-up covers the last quarter of the round.
+        const val SPECIAL_WARNING_FRACTION = 0.75f
         private const val MIN_ROUND_SECONDS = 5
         private const val MAX_ROUND_SECONDS = 3600
         private val ACTIVE_PHASES = setOf(Phase.PREP, Phase.RUNNING)

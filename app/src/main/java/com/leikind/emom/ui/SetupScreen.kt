@@ -51,8 +51,13 @@ fun SetupScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(PaddingValues(horizontal = 32.dp)),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            // Top-aligned on purpose: turning the special set on must not shift
+            // the fields above it, so the form keeps its place and the extra
+            // controls simply fill the room left below.
+            verticalArrangement = Arrangement.Top,
         ) {
+            Spacer(modifier = Modifier.height(56.dp))
+
             Text(
                 text = "v${BuildConfig.VERSION_NAME} \u2014 Yuri Leikind",
                 fontSize = 20.sp,

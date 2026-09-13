@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import com.leikind.emom.viewmodel.EmomViewModel
 import com.leikind.emom.viewmodel.Phase
 import com.leikind.emom.viewmodel.UiState
 
@@ -94,7 +95,7 @@ fun WorkoutScreen(
     val nextRoundIsSpecial = hasSpecial && !isPrep &&
         uiState.currentMinute < uiState.totalMinutes &&
         (uiState.currentMinute + 1) % specialEvery == 0
-    val specialWarning = nextRoundIsSpecial && uiState.minuteProgress >= SPECIAL_WARNING_FRACTION
+    val specialWarning = nextRoundIsSpecial && uiState.minuteProgress >= EmomViewModel.SPECIAL_WARNING_FRACTION
 
     val breathTransition = rememberInfiniteTransition(label = "specialBreath")
     val breath by breathTransition.animateFloat(
@@ -434,6 +435,3 @@ private fun ProgressStripe(progress: Float, modifier: Modifier = Modifier) {
 }
 
 private const val COUNTDOWN_SECONDS = 3
-
-// How much of a round is left when the next-set heads-up appears.
-private const val SPECIAL_WARNING_FRACTION = 0.75f

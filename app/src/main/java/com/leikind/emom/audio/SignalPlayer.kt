@@ -29,6 +29,17 @@ class SignalPlayer {
         playSamples(first + second)
     }
 
+    /**
+     * Heads-up that the next round is the special one: a rising three-note arpeggio,
+     * deliberately unlike both the single warning tick and the two-note round start.
+     */
+    fun playSpecialWarning() {
+        val first = generateTone(frequencyHz = 523.25, durationMs = 130, amplitude = 0.32) // C5
+        val second = generateTone(frequencyHz = 659.25, durationMs = 130, amplitude = 0.32) // E5
+        val third = generateTone(frequencyHz = 783.99, durationMs = 320, amplitude = 0.32) // G5
+        playSamples(first + second + third)
+    }
+
     fun release() = Unit
 
     private fun generateTone(frequencyHz: Double, durationMs: Int, amplitude: Double): ShortArray {
