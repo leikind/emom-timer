@@ -20,10 +20,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,6 +62,7 @@ fun WorkoutScreen(
     }
 
     var showStats by remember { mutableStateOf(false) }
+    var showStopConfirm by remember { mutableStateOf(false) }
 
     // Bumped on every sound toggle so the speaker icon flashes again on repeated taps.
     var soundTapCount by remember { mutableStateOf(0) }
@@ -282,11 +285,32 @@ fun WorkoutScreen(
             }
 
             OutlinedButton(
-                onClick = onStop,
+                onClick = { showStopConfirm = true },
                 modifier = Modifier.weight(1f).height(56.dp),
             ) {
                 Text("Stop")
             }
+        }
+
+        if (showStopConfirm) {
+            AlertDialog(
+                onDismissRequest = { showStopConfirm = false },
+                title = { Text("Stop the workout?") },
+                text = { Text("Are you sure? Progress of this workout will be lost.") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showStopConfirm = false
+                        onStop()
+                    }) {
+                        Text("Stop")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showStopConfirm = false }) {
+                        Text("Cancel")
+                    }
+                },
+            )
         }
     }
 }
