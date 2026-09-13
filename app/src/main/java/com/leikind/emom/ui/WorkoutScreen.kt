@@ -84,8 +84,11 @@ fun WorkoutScreen(
         0f
     }
 
+    // The readout steps at the middle of a round rather than at its start, so the number
+    // shown is always the nearest round boundary to where the workout actually is.
     val overallPercent = if (uiState.totalMinutes > 0) {
-        Math.round(uiState.currentMinute * 100f / uiState.totalMinutes).coerceIn(0, 100)
+        val roundsDone = uiState.currentMinute - 1 + if (uiState.minuteProgress >= 0.5f) 1 else 0
+        Math.round(roundsDone * 100f / uiState.totalMinutes).coerceIn(0, 100)
     } else {
         0
     }
