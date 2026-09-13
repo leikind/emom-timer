@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +49,7 @@ fun SetupScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(PaddingValues(horizontal = 32.dp)),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -56,7 +58,7 @@ fun SetupScreen(
             // controls simply fill the room left below.
             verticalArrangement = Arrangement.Top,
         ) {
-            Spacer(modifier = Modifier.height(56.dp))
+            Spacer(modifier = Modifier.height(72.dp))
 
             Text(
                 text = "v${BuildConfig.VERSION_NAME} \u2014 Yuri Leikind",

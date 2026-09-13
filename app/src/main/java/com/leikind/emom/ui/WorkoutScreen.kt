@@ -207,7 +207,7 @@ fun WorkoutScreen(
                 }
                 if (bannerText != null) {
                     val bannerScale = if (specialWarning) 1f + 0.08f * breath else 1f
-                    val bannerAlpha = if (specialWarning) 0.65f + 0.35f * breath else 1f
+                    val bannerAlpha = if (specialWarning) 0.88f + 0.12f * breath else 1f
                     Text(
                         text = bannerText,
                         fontSize = 34.sp,
@@ -223,7 +223,7 @@ fun WorkoutScreen(
                             }
                             // The pill keeps the name legible where it crosses the ring.
                             .background(
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+                                color = MaterialTheme.colorScheme.surface,
                                 shape = RoundedCornerShape(14.dp),
                             )
                             .padding(horizontal = 16.dp, vertical = 6.dp),

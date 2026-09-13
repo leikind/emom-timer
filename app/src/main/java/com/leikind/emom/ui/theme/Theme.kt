@@ -9,6 +9,8 @@ private val DarkColors = darkColorScheme(
     onPrimary = EmomOnPrimary,
     secondary = EmomSecondary,
     onSecondary = EmomOnPrimary,
+    tertiary = EmomSpecial,
+    onTertiary = EmomOnSpecial,
     background = EmomBackground,
     surface = EmomSurface,
 )
