@@ -92,6 +92,10 @@ fun WorkoutScreen(
     val specialEvery = uiState.specialEvery
     val hasSpecial = uiState.specialEnabled && specialEvery > 0
     val isSpecialRound = hasSpecial && !isPrep && uiState.currentMinute % specialEvery == 0
+    // The special highlight spans exactly one round length: it turns on three quarters into
+    // the round before and turns off at the same point inside the special round itself.
+    val specialHighlight = isSpecialRound &&
+        uiState.minuteProgress < EmomViewModel.SPECIAL_WARNING_FRACTION
     val nextRoundIsSpecial = hasSpecial && !isPrep &&
         uiState.currentMinute < uiState.totalMinutes &&
         (uiState.currentMinute + 1) % specialEvery == 0
@@ -151,7 +155,7 @@ fun WorkoutScreen(
             ) {
                 ProgressRing(
                     progress = progress.coerceIn(0f, 1f),
-                    color = if (specialWarning || isSpecialRound) {
+                    color = if (specialWarning || specialHighlight) {
                         MaterialTheme.colorScheme.tertiary
                     } else {
                         MaterialTheme.colorScheme.primary
@@ -202,7 +206,7 @@ fun WorkoutScreen(
                 // being announced, steady once that round is actually running.
                 val bannerText = when {
                     specialWarning -> "NEXT: ${uiState.specialName.uppercase()}"
-                    isSpecialRound -> uiState.specialName.uppercase()
+                    specialHighlight -> uiState.specialName.uppercase()
                     else -> null
                 }
                 if (bannerText != null) {
