@@ -1,5 +1,5 @@
 <resources>
-    <string name="workout_duration_label">Czas treningu (minuty)</string>
+    <string name="number_of_rounds_label">Liczba rund</string>
     <string name="round_duration_label">Czas rundy (sekundy)</string>
     <string name="special_set">Seria specjalna</string>
     <string name="special_set_name_label">Nazwa</string>

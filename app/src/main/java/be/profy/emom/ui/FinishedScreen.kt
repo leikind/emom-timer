@@ -25,7 +25,7 @@ import be.profy.emom.R
 
 @Composable
 fun FinishedScreen(
-    totalMinutes: Int,
+    completedMinutes: Int,
     totalWorkouts: Int,
     totalWorkoutMinutes: Int,
     onDone: () -> Unit,
@@ -45,7 +45,7 @@ fun FinishedScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = pluralStringResource(R.plurals.minutes_count, totalMinutes, totalMinutes),
+            text = pluralStringResource(R.plurals.minutes_count, completedMinutes, completedMinutes),
             style = MaterialTheme.typography.titleLarge,
         )
 

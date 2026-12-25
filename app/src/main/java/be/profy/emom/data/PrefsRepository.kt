@@ -1,7 +1,6 @@
 package be.profy.emom.data
 
 import android.content.Context
-import kotlin.math.roundToInt
 
 class PrefsRepository(context: Context) {
 
@@ -47,8 +46,7 @@ class PrefsRepository(context: Context) {
 
     fun getTotalMinutes(): Int = prefs.getInt(KEY_TOTAL_MINUTES, 0)
 
-    fun recordCompletedWorkout(totalSeconds: Int) {
-        val minutes = (totalSeconds / 60f).roundToInt()
+    fun recordCompletedWorkout(minutes: Int) {
         prefs.edit()
             .putInt(KEY_TOTAL_WORKOUTS, getTotalWorkouts() + 1)
             .putInt(KEY_TOTAL_MINUTES, getTotalMinutes() + minutes)

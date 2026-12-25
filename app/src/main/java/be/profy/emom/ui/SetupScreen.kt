@@ -79,7 +79,7 @@ fun SetupScreen(
             Spacer(modifier = Modifier.height(48.dp))
 
             Text(
-                text = stringResource(R.string.workout_duration_label),
+                text = stringResource(R.string.number_of_rounds_label),
                 style = MaterialTheme.typography.bodyLarge,
             )
 

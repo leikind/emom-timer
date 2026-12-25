@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 enum class Phase { SETUP, PREP, RUNNING, FINISHED }
 
@@ -32,6 +33,7 @@ data class UiState(
     val specialEnabled: Boolean = false,
     val specialName: String = "",
     val specialEvery: Int = PrefsRepository.DEFAULT_SPECIAL_EVERY,
+    val completedMinutes: Int = 0,
     val totalWorkouts: Int = 0,
     val totalWorkoutMinutes: Int = 0,
 )
@@ -226,12 +228,13 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         val nextMinute = state.currentMinute + 1
         if (nextMinute > state.totalMinutes) {
             timerJob?.cancel()
-            val totalSeconds = (state.totalMinutes * roundDurationMs / 1000L).toInt()
-            prefs.recordCompletedWorkout(totalSeconds)
+            val completedMinutes = (state.totalMinutes * roundDurationMs / 60_000f).roundToInt()
+            prefs.recordCompletedWorkout(completedMinutes)
             _uiState.update {
                 it.copy(
                     phase = Phase.FINISHED,
                     minuteProgress = 1f,
+                    completedMinutes = completedMinutes,
                     totalWorkouts = prefs.getTotalWorkouts(),
                     totalWorkoutMinutes = prefs.getTotalMinutes(),
                 )

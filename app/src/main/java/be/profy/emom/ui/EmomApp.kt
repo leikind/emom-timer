@@ -43,7 +43,7 @@ fun EmomApp(viewModel: EmomViewModel = viewModel()) {
             )
 
             Phase.FINISHED -> FinishedScreen(
-                totalMinutes = uiState.totalMinutes,
+                completedMinutes = uiState.completedMinutes,
                 totalWorkouts = uiState.totalWorkouts,
                 totalWorkoutMinutes = uiState.totalWorkoutMinutes,
                 onDone = viewModel::acknowledgeFinished,

@@ -1,5 +1,5 @@
 <resources>
-    <string name="workout_duration_label">ระยะเวลาออกกำลังกาย (นาที)</string>
+    <string name="number_of_rounds_label">จำนวนรอบ</string>
     <string name="round_duration_label">ระยะเวลาต่อรอบ (วินาที)</string>
     <string name="special_set">เซตพิเศษ</string>
     <string name="special_set_name_label">ชื่อ</string>

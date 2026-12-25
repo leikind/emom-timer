@@ -1,5 +1,5 @@
 <resources>
-    <string name="workout_duration_label">Працягласць трэніроўкі (хвіліны)</string>
+    <string name="number_of_rounds_label">Колькасць раўндаў</string>
     <string name="round_duration_label">Працягласць раўнда (секунды)</string>
     <string name="special_set">Асаблівая серыя</string>
     <string name="special_set_name_label">Назва</string>

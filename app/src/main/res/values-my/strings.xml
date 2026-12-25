@@ -1,5 +1,5 @@
 <resources>
-    <string name="workout_duration_label">လေ့ကျင့်ချိန် (မိနစ်)</string>
+    <string name="number_of_rounds_label">အချီ အရေအတွက်</string>
     <string name="round_duration_label">တစ်ချီ ကြာချိန် (စက္ကန့်)</string>
     <string name="special_set">အထူးအချီ</string>
     <string name="special_set_name_label">အမည်</string>

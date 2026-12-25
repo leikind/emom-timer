@@ -4,7 +4,7 @@
     <string name="round_progress" translatable="false">%1$s / %2$s</string>
     <string name="percent" translatable="false">%1$s%%</string>
 
-    <string name="workout_duration_label">Workout duration (minutes)</string>
+    <string name="number_of_rounds_label">Number of rounds</string>
     <string name="round_duration_label">Round duration (seconds)</string>
     <string name="special_set">Special set</string>
     <string name="special_set_name_label">Name</string>

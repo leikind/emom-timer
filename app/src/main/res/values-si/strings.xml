@@ -1,5 +1,5 @@
 <resources>
-    <string name="workout_duration_label">ව්‍යායාම කාලය (මිනිත්තු)</string>
+    <string name="number_of_rounds_label">වට ගණන</string>
     <string name="round_duration_label">වටයක කාලය (තත්පර)</string>
     <string name="special_set">විශේෂ වටය</string>
     <string name="special_set_name_label">නම</string>
