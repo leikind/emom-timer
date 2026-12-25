@@ -1,4 +1,4 @@
-package com.leikind.emom.ui
+package be.profy.emom.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

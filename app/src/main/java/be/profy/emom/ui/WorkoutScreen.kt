@@ -1,4 +1,4 @@
-package com.leikind.emom.ui
+package be.profy.emom.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
@@ -50,9 +50,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import com.leikind.emom.viewmodel.EmomViewModel
-import com.leikind.emom.viewmodel.Phase
-import com.leikind.emom.viewmodel.UiState
+import be.profy.emom.viewmodel.EmomViewModel
+import be.profy.emom.viewmodel.Phase
+import be.profy.emom.viewmodel.UiState
 
 @Composable
 fun WorkoutScreen(

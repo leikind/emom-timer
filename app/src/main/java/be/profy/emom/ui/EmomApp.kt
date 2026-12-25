@@ -1,4 +1,4 @@
-package com.leikind.emom.ui
+package be.profy.emom.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -8,8 +8,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.leikind.emom.viewmodel.EmomViewModel
-import com.leikind.emom.viewmodel.Phase
+import be.profy.emom.viewmodel.EmomViewModel
+import be.profy.emom.viewmodel.Phase
 
 @Composable
 fun EmomApp(viewModel: EmomViewModel = viewModel()) {

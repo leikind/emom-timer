@@ -1,4 +1,4 @@
-package com.leikind.emom.audio
+package be.profy.emom.audio
 
 import android.media.AudioAttributes
 import android.media.AudioFormat

@@ -1,4 +1,4 @@
-package com.leikind.emom.data
+package be.profy.emom.data
 
 import android.content.Context
 import kotlin.math.roundToInt

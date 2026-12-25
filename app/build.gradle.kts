@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.leikind.emom"
+    namespace = "be.profy.emom"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.leikind.emom"
+        applicationId = "be.profy.emom"
         minSdk = 26
         targetSdk = 36
         versionCode = 2

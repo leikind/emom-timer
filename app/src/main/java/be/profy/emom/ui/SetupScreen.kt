@@ -1,4 +1,4 @@
-package com.leikind.emom.ui
+package be.profy.emom.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,8 +28,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.leikind.emom.BuildConfig
-import com.leikind.emom.data.PrefsRepository
+import be.profy.emom.BuildConfig
+import be.profy.emom.data.PrefsRepository
 
 @Composable
 fun SetupScreen(

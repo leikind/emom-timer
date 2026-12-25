@@ -1,11 +1,11 @@
-package com.leikind.emom.viewmodel
+package be.profy.emom.viewmodel
 
 import android.app.Application
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.leikind.emom.audio.SignalPlayer
-import com.leikind.emom.data.PrefsRepository
+import be.profy.emom.audio.SignalPlayer
+import be.profy.emom.data.PrefsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

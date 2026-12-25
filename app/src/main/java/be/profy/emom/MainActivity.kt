@@ -1,11 +1,11 @@
-package com.leikind.emom
+package be.profy.emom
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.leikind.emom.ui.EmomApp
-import com.leikind.emom.ui.theme.EmomTimerTheme
+import be.profy.emom.ui.EmomApp
+import be.profy.emom.ui.theme.EmomTimerTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
