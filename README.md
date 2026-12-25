@@ -28,8 +28,19 @@ Requires JDK 17 or newer and the Android SDK with platform `android-37.2`
 (`sdkmanager "platforms;android-37.2"`). `minSdk` is 26. Set `ANDROID_HOME`, or write `sdk.dir=...` in
 `local.properties`.
 
-Unit tests and lint: `bin/test`. The tests check the workout timing and the sound decisions in `core/`,
-which is pure Kotlin without Android. Every build runs them first, so a failing test stops it.
+Checks: `bin/test` runs ktlint, detekt, the unit tests and Android Lint. The unit tests check the workout
+timing and the sound decisions in `core/`, which is pure Kotlin without Android. Every build runs them
+first, so a failing test stops it.
+
+## Code style and checks
+
+- **ktlint** with the `ktlint_official` style and the Compose Rules checks formatting and Compose
+  usage. `./gradlew ktlintFormat` fixes most findings by itself. Settings are in `.editorconfig`.
+- **detekt** with the Compose Rules looks for code smells: long or complex functions, magic numbers,
+  swallowed exceptions. Settings are in `config/detekt/detekt.yml`. `config/detekt/baseline.xml`
+  lists the findings that existed when detekt was added; only new findings fail the check. Fix one
+  and run `./gradlew detektBaseline` to drop it from the list.
+- **Android Lint** checks Android-specific issues.
 
 ## Install on your phone
 

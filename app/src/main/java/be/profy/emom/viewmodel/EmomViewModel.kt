@@ -8,6 +8,7 @@ import be.profy.emom.audio.SignalPlayer
 import be.profy.emom.core.Finished
 import be.profy.emom.core.InPrep
 import be.profy.emom.core.InRound
+import be.profy.emom.core.MS_PER_SECOND
 import be.profy.emom.core.PREP_MS
 import be.profy.emom.core.PREP_SECONDS
 import be.profy.emom.core.TimerClock
@@ -86,13 +87,13 @@ class EmomViewModel(
     private var specialAnnounced = false
 
     fun onMinutesInputChange(value: String) {
-        if (value.length <= 4 && value.all { it.isDigit() }) {
+        if (value.length <= MAX_INPUT_DIGITS && value.all { it.isDigit() }) {
             _uiState.update { it.copy(minutesInput = value) }
         }
     }
 
     fun onRoundSecondsInputChange(value: String) {
-        if (value.length <= 4 && value.all { it.isDigit() }) {
+        if (value.length <= MAX_INPUT_DIGITS && value.all { it.isDigit() }) {
             _uiState.update { it.copy(roundSecondsInput = value) }
         }
     }
@@ -132,7 +133,7 @@ class EmomViewModel(
         plan =
             WorkoutPlan(
                 rounds = minutes,
-                roundMs = roundSeconds * 1000L,
+                roundMs = roundSeconds * MS_PER_SECOND,
                 specialEnabled = _uiState.value.specialEnabled,
                 specialEvery = _uiState.value.specialEvery,
             )
@@ -309,6 +310,7 @@ class EmomViewModel(
 
     companion object {
         private const val TICK_MS = 100L
+        private const val MAX_INPUT_DIGITS = 4
         private val ACTIVE_PHASES = setOf(Phase.PREP, Phase.RUNNING)
     }
 }

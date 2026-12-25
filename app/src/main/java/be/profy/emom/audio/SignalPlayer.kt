@@ -6,6 +6,8 @@ import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
+import be.profy.emom.core.MS_PER_SECOND
 import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.sin
@@ -46,8 +48,8 @@ class SignalPlayer {
         durationMs: Int,
         amplitude: Double,
     ): ShortArray {
-        val sampleCount = SAMPLE_RATE * durationMs / 1000
-        val fadeSamples = (SAMPLE_RATE * 0.015).toInt().coerceAtLeast(1)
+        val sampleCount = (SAMPLE_RATE * durationMs / MS_PER_SECOND).toInt()
+        val fadeSamples = (SAMPLE_RATE * FADE_MS / MS_PER_SECOND).toInt().coerceAtLeast(1)
         val samples = ShortArray(sampleCount)
         for (i in 0 until sampleCount) {
             val angle = 2.0 * PI * i * frequencyHz / SAMPLE_RATE
@@ -84,12 +86,15 @@ class SignalPlayer {
                 )
             track.write(samples, 0, samples.size)
             track.play()
-            val durationMs = samples.size * 1000L / SAMPLE_RATE
-            mainHandler.postDelayed({ track.release() }, durationMs + 100)
-        }
+            val durationMs = samples.size * MS_PER_SECOND / SAMPLE_RATE
+            mainHandler.postDelayed({ track.release() }, durationMs + RELEASE_MARGIN_MS)
+        }.onFailure { Log.w(TAG, "Could not play a sound", it) }
     }
 
     companion object {
+        private const val TAG = "SignalPlayer"
         private const val SAMPLE_RATE = 44100
+        private const val FADE_MS = 15
+        private const val RELEASE_MARGIN_MS = 100L
     }
 }

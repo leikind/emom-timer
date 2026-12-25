@@ -2,8 +2,10 @@ package be.profy.emom.core
 
 import kotlin.math.roundToInt
 
+const val MS_PER_SECOND = 1_000L
+const val MS_PER_MINUTE = 60_000L
 const val PREP_SECONDS = 10
-const val PREP_MS = PREP_SECONDS * 1000L
+const val PREP_MS = PREP_SECONDS * MS_PER_SECOND
 const val SPECIAL_WARNING_FRACTION = 0.75f
 const val MIN_ROUNDS = 1
 const val MAX_ROUNDS = 999
@@ -19,7 +21,7 @@ data class WorkoutPlan(
     val specialEvery: Int = 0,
 ) {
     val totalMs: Long get() = PREP_MS + rounds * roundMs
-    val minutes: Int get() = (rounds * roundMs / 60_000f).roundToInt()
+    val minutes: Int get() = (rounds * roundMs / MS_PER_MINUTE.toFloat()).roundToInt()
 }
 
 sealed interface WorkoutPosition
@@ -58,7 +60,7 @@ fun workoutPosition(
     return InRound(
         round = (inRounds / plan.roundMs).toInt() + 1,
         leftMs = leftMs,
-        secondsElapsed = (inRound / 1000).toInt(),
+        secondsElapsed = (inRound / MS_PER_SECOND).toInt(),
         secondsLeft = secondsLeft(leftMs),
         progress = 1f - leftMs.toFloat() / plan.roundMs,
     )
@@ -90,7 +92,7 @@ fun isSpecialWarningDue(
         position.progress >= SPECIAL_WARNING_FRACTION &&
         isSpecialRound(position.round + 1, plan.specialEnabled, plan.specialEvery)
 
-private fun secondsLeft(leftMs: Long): Int = ((leftMs + 999) / 1000).toInt()
+private fun secondsLeft(leftMs: Long): Int = ((leftMs + MS_PER_SECOND - 1) / MS_PER_SECOND).toInt()
 
 data class TimerClock(
     val startedAt: Long,

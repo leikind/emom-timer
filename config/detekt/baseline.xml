@@ -1,0 +1,11 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:WorkoutScreen.kt$@Composable fun WorkoutScreen( uiState: UiState, onPause: () -&gt; Unit, onResume: () -&gt; Unit, onStop: () -&gt; Unit, onToggleSound: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:SetupScreen.kt$@Composable fun SetupScreen( minutesInput: String, onMinutesInputChange: (String) -&gt; Unit, roundSecondsInput: String, onRoundSecondsInputChange: (String) -&gt; Unit, specialEnabled: Boolean, onSpecialEnabledChange: (Boolean) -&gt; Unit, specialName: String, onSpecialNameChange: (String) -&gt; Unit, specialEvery: Int, onSpecialEveryChange: (Int) -&gt; Unit, onStart: () -&gt; Unit, onOpenAbout: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:WorkoutScreen.kt$@Composable fun WorkoutScreen( uiState: UiState, onPause: () -&gt; Unit, onResume: () -&gt; Unit, onStop: () -&gt; Unit, onToggleSound: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>TooManyFunctions:EmomViewModel.kt$EmomViewModel : AndroidViewModel</ID>
+    <ID>TooManyFunctions:PrefsRepository.kt$PrefsRepository</ID>
+  </CurrentIssues>
+</SmellBaseline>
