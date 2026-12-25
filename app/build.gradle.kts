@@ -3,6 +3,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ktlint)
 }
 
 val keystoreProperties = Properties().apply {
@@ -72,6 +73,12 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.junit)
+
+    ktlintRuleset(libs.compose.rules.ktlint)
+}
+
+ktlint {
+    version.set(libs.versions.ktlint)
 }
 
 tasks.matching { it.name in setOf("assembleDebug", "assembleRelease", "bundleRelease", "installDebug") }.configureEach {
