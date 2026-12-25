@@ -1,0 +1,33 @@
+<resources>
+    <string name="workout_duration_label">Trainingsduur (minuten)</string>
+    <string name="round_duration_label">Rondeduur (seconden)</string>
+    <string name="special_set">Speciale set</string>
+    <string name="special_set_name_label">Naam</string>
+    <string name="special_set_every_label">Elke N-de set</string>
+    <string name="special_set_default_name">Speciaal</string>
+    <string name="special_set_next">HIERNA: %1$s</string>
+    <string name="start">Start</string>
+    <string name="get_ready">Maak je klaar</string>
+    <string name="paused">PAUZE</string>
+    <string name="pause">Pauze</string>
+    <string name="resume">Hervatten</string>
+    <string name="stop">Stop</string>
+    <string name="cancel">Annuleren</string>
+    <string name="stop_dialog_title">Training stoppen?</string>
+    <string name="stop_dialog_message">Weet je het zeker? De voortgang van deze training gaat verloren.</string>
+    <string name="sound_on">Geluid aan</string>
+    <string name="sound_off">Geluid uit</string>
+    <string name="workout_complete">Training voltooid!</string>
+    <string name="all_time_stats">Totale statistieken</string>
+    <string name="done">Klaar</string>
+
+    <plurals name="workouts_count">
+        <item quantity="one">%1$d training</item>
+        <item quantity="other">%1$d trainingen</item>
+    </plurals>
+
+    <plurals name="minutes_count">
+        <item quantity="one">%1$d minuut</item>
+        <item quantity="other">%1$d minuten</item>
+    </plurals>
+</resources>

@@ -1,0 +1,31 @@
+<resources>
+    <string name="workout_duration_label">လေ့ကျင့်ချိန် (မိနစ်)</string>
+    <string name="round_duration_label">တစ်ချီ ကြာချိန် (စက္ကန့်)</string>
+    <string name="special_set">အထူးအချီ</string>
+    <string name="special_set_name_label">အမည်</string>
+    <string name="special_set_every_label">N ချီမြောက်တိုင်း</string>
+    <string name="special_set_default_name">အထူး</string>
+    <string name="special_set_next">နောက်တစ်ချီ: %1$s</string>
+    <string name="start">စတင်</string>
+    <string name="get_ready">အဆင်သင့်ပြင်ပါ</string>
+    <string name="paused">ခဏရပ်ထား</string>
+    <string name="pause">ခဏရပ်</string>
+    <string name="resume">ဆက်လုပ်</string>
+    <string name="stop">ရပ်</string>
+    <string name="cancel">ပယ်ဖျက်</string>
+    <string name="stop_dialog_title">လေ့ကျင့်ခန်းကို ရပ်မလား?</string>
+    <string name="stop_dialog_message">သေချာပါသလား? ဤလေ့ကျင့်ခန်း၏ တိုးတက်မှု ဆုံးရှုံးသွားပါမည်။</string>
+    <string name="sound_on">အသံဖွင့်ထားသည်</string>
+    <string name="sound_off">အသံပိတ်ထားသည်</string>
+    <string name="workout_complete">လေ့ကျင့်ခန်း ပြီးပါပြီ!</string>
+    <string name="all_time_stats">စုစုပေါင်း စာရင်းအင်း</string>
+    <string name="done">ပြီးပြီ</string>
+
+    <plurals name="workouts_count">
+        <item quantity="other">လေ့ကျင့်ခန်း %1$s ကြိမ်</item>
+    </plurals>
+
+    <plurals name="minutes_count">
+        <item quantity="other">%1$s မိနစ်</item>
+    </plurals>
+</resources>

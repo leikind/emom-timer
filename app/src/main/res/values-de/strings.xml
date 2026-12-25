@@ -1,0 +1,33 @@
+<resources>
+    <string name="workout_duration_label">Trainingsdauer (Minuten)</string>
+    <string name="round_duration_label">Rundendauer (Sekunden)</string>
+    <string name="special_set">Spezialsatz</string>
+    <string name="special_set_name_label">Name</string>
+    <string name="special_set_every_label">Jeder N-te Satz</string>
+    <string name="special_set_default_name">Spezial</string>
+    <string name="special_set_next">GLEICH: %1$s</string>
+    <string name="start">Starten</string>
+    <string name="get_ready">Mach dich bereit</string>
+    <string name="paused">PAUSE</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Fortsetzen</string>
+    <string name="stop">Stoppen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="stop_dialog_title">Training stoppen?</string>
+    <string name="stop_dialog_message">Bist du sicher? Der Fortschritt dieses Trainings geht verloren.</string>
+    <string name="sound_on">Ton an</string>
+    <string name="sound_off">Ton aus</string>
+    <string name="workout_complete">Training geschafft!</string>
+    <string name="all_time_stats">Gesamtstatistik</string>
+    <string name="done">Fertig</string>
+
+    <plurals name="workouts_count">
+        <item quantity="one">%1$d Training</item>
+        <item quantity="other">%1$d Trainings</item>
+    </plurals>
+
+    <plurals name="minutes_count">
+        <item quantity="one">%1$d Minute</item>
+        <item quantity="other">%1$d Minuten</item>
+    </plurals>
+</resources>

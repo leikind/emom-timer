@@ -23,12 +23,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import be.profy.emom.BuildConfig
+import be.profy.emom.R
 import be.profy.emom.data.PrefsRepository
 
 @Composable
@@ -61,7 +63,7 @@ fun SetupScreen(
             Spacer(modifier = Modifier.height(72.dp))
 
             Text(
-                text = "v${BuildConfig.VERSION_NAME} \u2014 Yuri Leikind",
+                text = stringResource(R.string.version_and_author, BuildConfig.VERSION_NAME),
                 fontSize = 20.sp,
                 textAlign = TextAlign.Center,
             )
@@ -69,7 +71,7 @@ fun SetupScreen(
             Spacer(modifier = Modifier.height(40.dp))
 
             Text(
-                text = "EMOM Timer",
+                text = stringResource(R.string.app_name),
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -77,7 +79,7 @@ fun SetupScreen(
             Spacer(modifier = Modifier.height(48.dp))
 
             Text(
-                text = "Workout duration (minutes)",
+                text = stringResource(R.string.workout_duration_label),
                 style = MaterialTheme.typography.bodyLarge,
             )
 
@@ -94,7 +96,7 @@ fun SetupScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "Round duration (seconds)",
+                text = stringResource(R.string.round_duration_label),
                 style = MaterialTheme.typography.bodyLarge,
             )
 
@@ -115,7 +117,7 @@ fun SetupScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Special set",
+                    text = stringResource(R.string.special_set),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f),
                 )
@@ -133,14 +135,14 @@ fun SetupScreen(
                     value = specialName,
                     onValueChange = onSpecialNameChange,
                     singleLine = true,
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.special_set_name_label)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Every Nth set",
+                    text = stringResource(R.string.special_set_every_label),
                     style = MaterialTheme.typography.bodyLarge,
                 )
 
@@ -170,7 +172,7 @@ fun SetupScreen(
                 enabled = minutes != null && minutes > 0 && roundSeconds != null && roundSeconds > 0,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
             ) {
-                Text("Start", fontSize = 18.sp)
+                Text(stringResource(R.string.start), fontSize = 18.sp)
             }
         }
     }

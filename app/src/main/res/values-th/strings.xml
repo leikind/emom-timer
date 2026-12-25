@@ -1,0 +1,31 @@
+<resources>
+    <string name="workout_duration_label">ระยะเวลาออกกำลังกาย (นาที)</string>
+    <string name="round_duration_label">ระยะเวลาต่อรอบ (วินาที)</string>
+    <string name="special_set">เซตพิเศษ</string>
+    <string name="special_set_name_label">ชื่อ</string>
+    <string name="special_set_every_label">ทุก ๆ N เซต</string>
+    <string name="special_set_default_name">พิเศษ</string>
+    <string name="special_set_next">ถัดไป: %1$s</string>
+    <string name="start">เริ่ม</string>
+    <string name="get_ready">เตรียมพร้อม</string>
+    <string name="paused">หยุดชั่วคราว</string>
+    <string name="pause">หยุดชั่วคราว</string>
+    <string name="resume">ต่อ</string>
+    <string name="stop">หยุด</string>
+    <string name="cancel">ยกเลิก</string>
+    <string name="stop_dialog_title">หยุดการออกกำลังกาย?</string>
+    <string name="stop_dialog_message">แน่ใจหรือไม่? ความคืบหน้าของการออกกำลังกายนี้จะหายไป</string>
+    <string name="sound_on">เปิดเสียงอยู่</string>
+    <string name="sound_off">ปิดเสียงอยู่</string>
+    <string name="workout_complete">ออกกำลังกายเสร็จแล้ว!</string>
+    <string name="all_time_stats">สถิติทั้งหมด</string>
+    <string name="done">เสร็จสิ้น</string>
+
+    <plurals name="workouts_count">
+        <item quantity="other">ออกกำลังกาย %1$d ครั้ง</item>
+    </plurals>
+
+    <plurals name="minutes_count">
+        <item quantity="other">%1$d นาที</item>
+    </plurals>
+</resources>

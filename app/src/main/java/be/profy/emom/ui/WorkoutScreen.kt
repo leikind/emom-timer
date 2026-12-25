@@ -45,11 +45,14 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import be.profy.emom.R
 import be.profy.emom.viewmodel.EmomViewModel
 import be.profy.emom.viewmodel.Phase
 import be.profy.emom.viewmodel.UiState
@@ -137,7 +140,7 @@ fun WorkoutScreen(
         ) {
             if (isPrep) {
                 Text(
-                    text = "Get Ready",
+                    text = stringResource(R.string.get_ready),
                     style = MaterialTheme.typography.headlineSmall,
                 )
 
@@ -204,22 +207,28 @@ fun WorkoutScreen(
 
                 // The name of the special set hovers over the circle: breathing while it is
                 // being announced, steady once that round is actually running.
+                val specialName = uiState.specialName
+                    .ifEmpty { stringResource(R.string.special_set_default_name) }
+                    .uppercase()
                 val bannerText = when {
-                    specialWarning -> "NEXT: ${uiState.specialName.uppercase()}"
-                    specialHighlight -> uiState.specialName.uppercase()
+                    specialWarning -> stringResource(R.string.special_set_next, specialName)
+                    specialHighlight -> specialName
                     else -> null
                 }
                 if (bannerText != null) {
                     val bannerScale = if (specialWarning) 1f + 0.08f * breath else 1f
                     val bannerAlpha = if (specialWarning) 0.88f + 0.12f * breath else 1f
+                    var bannerWraps by remember { mutableStateOf(false) }
                     Text(
                         text = bannerText,
+                        onTextLayout = { bannerWraps = it.lineCount > 1 },
                         fontSize = 34.sp,
+                        lineHeight = 36.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.tertiary,
                         modifier = Modifier
-                            .align(androidx.compose.ui.BiasAlignment(0f, -0.62f))
+                            .align(androidx.compose.ui.BiasAlignment(0f, if (bannerWraps) -0.95f else -0.62f))
                             .graphicsLayer {
                                 scaleX = bannerScale
                                 scaleY = bannerScale
@@ -241,7 +250,9 @@ fun WorkoutScreen(
                         } else {
                             Icons.Filled.VolumeOff
                         },
-                        contentDescription = if (uiState.soundEnabled) "Sound on" else "Sound off",
+                        contentDescription = stringResource(
+                            if (uiState.soundEnabled) R.string.sound_on else R.string.sound_off,
+                        ),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
@@ -268,14 +279,18 @@ fun WorkoutScreen(
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "${uiState.currentMinute} / ${uiState.totalMinutes}",
+                        text = stringResource(
+                            R.string.round_progress,
+                            uiState.currentMinute,
+                            uiState.totalMinutes,
+                        ),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = androidx.compose.ui.graphics.Color.White,
                     )
 
                     Text(
-                        text = "$overallPercent%",
+                        text = stringResource(R.string.percent, overallPercent),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = androidx.compose.ui.graphics.Color.White,
@@ -285,9 +300,12 @@ fun WorkoutScreen(
         }
 
         if (uiState.isPaused) {
+            var pausedFontSize by remember { mutableStateOf(64.sp) }
             Text(
-                text = "PAUSED",
-                fontSize = 64.sp,
+                text = stringResource(R.string.paused),
+                fontSize = pausedFontSize,
+                softWrap = false,
+                onTextLayout = { if (it.hasVisualOverflow) pausedFontSize *= 0.9f },
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier
@@ -315,7 +333,7 @@ fun WorkoutScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = "All-time stats",
+                    text = stringResource(R.string.all_time_stats),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -323,12 +341,20 @@ fun WorkoutScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "${uiState.totalWorkouts} workouts",
+                    text = pluralStringResource(
+                        R.plurals.workouts_count,
+                        uiState.totalWorkouts,
+                        uiState.totalWorkouts,
+                    ),
                     style = MaterialTheme.typography.bodyLarge,
                 )
 
                 Text(
-                    text = "${uiState.totalWorkoutMinutes} minutes",
+                    text = pluralStringResource(
+                        R.plurals.minutes_count,
+                        uiState.totalWorkoutMinutes,
+                        uiState.totalWorkoutMinutes,
+                    ),
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
@@ -343,14 +369,14 @@ fun WorkoutScreen(
                     onClick = onResume,
                     modifier = Modifier.weight(1f).height(56.dp),
                 ) {
-                    Text("Resume")
+                    Text(stringResource(R.string.resume))
                 }
             } else {
                 Button(
                     onClick = onPause,
                     modifier = Modifier.weight(1f).height(56.dp),
                 ) {
-                    Text("Pause")
+                    Text(stringResource(R.string.pause))
                 }
             }
 
@@ -358,26 +384,26 @@ fun WorkoutScreen(
                 onClick = { showStopConfirm = true },
                 modifier = Modifier.weight(1f).height(56.dp),
             ) {
-                Text("Stop")
+                Text(stringResource(R.string.stop))
             }
         }
 
         if (showStopConfirm) {
             AlertDialog(
                 onDismissRequest = { showStopConfirm = false },
-                title = { Text("Stop the workout?") },
-                text = { Text("Are you sure? Progress of this workout will be lost.") },
+                title = { Text(stringResource(R.string.stop_dialog_title)) },
+                text = { Text(stringResource(R.string.stop_dialog_message)) },
                 confirmButton = {
                     TextButton(onClick = {
                         showStopConfirm = false
                         onStop()
                     }) {
-                        Text("Stop")
+                        Text(stringResource(R.string.stop))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showStopConfirm = false }) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.cancel))
                     }
                 },
             )

@@ -1,0 +1,35 @@
+<resources>
+    <string name="workout_duration_label">Durée de l’entraînement (minutes)</string>
+    <string name="round_duration_label">Durée du round (secondes)</string>
+    <string name="special_set">Série spéciale</string>
+    <string name="special_set_name_label">Nom</string>
+    <string name="special_set_every_label">Toutes les N séries</string>
+    <string name="special_set_default_name">Spéciale</string>
+    <string name="special_set_next">ENSUITE : %1$s</string>
+    <string name="start">Commencer</string>
+    <string name="get_ready">Préparez-vous</string>
+    <string name="paused">PAUSE</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Reprendre</string>
+    <string name="stop">Arrêter</string>
+    <string name="cancel">Annuler</string>
+    <string name="stop_dialog_title">Arrêter l’entraînement ?</string>
+    <string name="stop_dialog_message">Êtes-vous sûr ? La progression de cet entraînement sera perdue.</string>
+    <string name="sound_on">Son activé</string>
+    <string name="sound_off">Son désactivé</string>
+    <string name="workout_complete">Séance terminée !</string>
+    <string name="all_time_stats">Statistiques globales</string>
+    <string name="done">Terminé</string>
+
+    <plurals name="workouts_count">
+        <item quantity="one">%1$d entraînement</item>
+        <item quantity="many">%1$d d’entraînements</item>
+        <item quantity="other">%1$d entraînements</item>
+    </plurals>
+
+    <plurals name="minutes_count">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="many">%1$d de minutes</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+</resources>

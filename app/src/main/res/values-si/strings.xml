@@ -1,0 +1,33 @@
+<resources>
+    <string name="workout_duration_label">ව්‍යායාම කාලය (මිනිත්තු)</string>
+    <string name="round_duration_label">වටයක කාලය (තත්පර)</string>
+    <string name="special_set">විශේෂ වටය</string>
+    <string name="special_set_name_label">නම</string>
+    <string name="special_set_every_label">සෑම N වැනි වටයක්ම</string>
+    <string name="special_set_default_name">විශේෂ</string>
+    <string name="special_set_next">ඊළඟට: %1$s</string>
+    <string name="start">ආරම්භ කරන්න</string>
+    <string name="get_ready">සූදානම් වන්න</string>
+    <string name="paused">විරාමය</string>
+    <string name="pause">විරාමය</string>
+    <string name="resume">යළි අරඹන්න</string>
+    <string name="stop">නවත්වන්න</string>
+    <string name="cancel">අවලංගු කරන්න</string>
+    <string name="stop_dialog_title">ව්‍යායාමය නවත්වන්නද?</string>
+    <string name="stop_dialog_message">ඔබට විශ්වාසද? මෙම ව්‍යායාමයේ ප්‍රගතිය අහිමි වනු ඇත.</string>
+    <string name="sound_on">ශබ්දය සක්‍රියයි</string>
+    <string name="sound_off">ශබ්දය අක්‍රියයි</string>
+    <string name="workout_complete">ව්‍යායාමය අවසන්!</string>
+    <string name="all_time_stats">සමස්ත සංඛ්‍යාලේඛන</string>
+    <string name="done">හරි</string>
+
+    <plurals name="workouts_count">
+        <item quantity="one">ව්‍යායාම %1$d</item>
+        <item quantity="other">ව්‍යායාම %1$d</item>
+    </plurals>
+
+    <plurals name="minutes_count">
+        <item quantity="one">මිනිත්තු %1$d</item>
+        <item quantity="other">මිනිත්තු %1$d</item>
+    </plurals>
+</resources>

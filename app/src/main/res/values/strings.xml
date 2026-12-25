@@ -1,3 +1,38 @@
 <resources>
-    <string name="app_name">EMOM Timer</string>
+    <string name="app_name" translatable="false">EMOM Timer</string>
+    <string name="version_and_author" translatable="false">v%1$s — Yuri Leikind</string>
+    <string name="round_progress" translatable="false">%1$s / %2$s</string>
+    <string name="percent" translatable="false">%1$s%%</string>
+
+    <string name="workout_duration_label">Workout duration (minutes)</string>
+    <string name="round_duration_label">Round duration (seconds)</string>
+    <string name="special_set">Special set</string>
+    <string name="special_set_name_label">Name</string>
+    <string name="special_set_every_label">Every Nth set</string>
+    <string name="special_set_default_name">Special</string>
+    <string name="special_set_next">NEXT: %1$s</string>
+    <string name="start">Start</string>
+    <string name="get_ready">Get Ready</string>
+    <string name="paused">PAUSED</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="stop">Stop</string>
+    <string name="cancel">Cancel</string>
+    <string name="stop_dialog_title">Stop the workout?</string>
+    <string name="stop_dialog_message">Are you sure? Progress of this workout will be lost.</string>
+    <string name="sound_on">Sound on</string>
+    <string name="sound_off">Sound off</string>
+    <string name="workout_complete">Workout complete!</string>
+    <string name="all_time_stats">All-time stats</string>
+    <string name="done">Done</string>
+
+    <plurals name="workouts_count">
+        <item quantity="one">%1$d workout</item>
+        <item quantity="other">%1$d workouts</item>
+    </plurals>
+
+    <plurals name="minutes_count">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
 </resources>

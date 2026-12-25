@@ -7,6 +7,7 @@
 - Stopping a workout now asks for confirmation
 - Optional special set: name it, make it recur every 2nd to 5th round, and get a heads-up on the circle plus a distinct chime a quarter of a round before it starts
 - The setup form no longer shifts when the special set option is switched on
+- The app now follows the phone's language, with translations into Belarusian, Burmese, Dutch, French, German, Polish, Russian, Sinhala, Thai and Ukrainian; on Android 13 and later the language can also be set for this app alone
 - The application ID is now `be.profy.emom`, so this version installs as a new app next to the old one and starts with default settings
 
 ## 1.0 - 2026-09-08

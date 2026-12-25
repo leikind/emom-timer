@@ -15,9 +15,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import be.profy.emom.R
 
 @Composable
 fun FinishedScreen(
@@ -32,15 +36,16 @@ fun FinishedScreen(
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = "Workout complete!",
+            text = stringResource(R.string.workout_complete),
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "$totalMinutes minutes",
+            text = pluralStringResource(R.plurals.minutes_count, totalMinutes, totalMinutes),
             style = MaterialTheme.typography.titleLarge,
         )
 
@@ -58,7 +63,7 @@ fun FinishedScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "All-time stats",
+                text = stringResource(R.string.all_time_stats),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
@@ -66,12 +71,12 @@ fun FinishedScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "$totalWorkouts workouts",
+                text = pluralStringResource(R.plurals.workouts_count, totalWorkouts, totalWorkouts),
                 style = MaterialTheme.typography.bodyLarge,
             )
 
             Text(
-                text = "$totalWorkoutMinutes minutes",
+                text = pluralStringResource(R.plurals.minutes_count, totalWorkoutMinutes, totalWorkoutMinutes),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }
@@ -82,7 +87,7 @@ fun FinishedScreen(
             onClick = onDone,
             modifier = Modifier.fillMaxWidth().height(56.dp),
         ) {
-            Text("Done", fontSize = 18.sp)
+            Text(stringResource(R.string.done), fontSize = 18.sp)
         }
     }
 }

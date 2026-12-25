@@ -1,0 +1,37 @@
+<resources>
+    <string name="workout_duration_label">Працягласць трэніроўкі (хвіліны)</string>
+    <string name="round_duration_label">Працягласць раўнда (секунды)</string>
+    <string name="special_set">Асаблівая серыя</string>
+    <string name="special_set_name_label">Назва</string>
+    <string name="special_set_every_label">Кожная N-я серыя</string>
+    <string name="special_set_default_name">Асаблівая</string>
+    <string name="special_set_next">ДАЛЕЙ: %1$s</string>
+    <string name="start">Пачаць</string>
+    <string name="get_ready">Рыхтуйся</string>
+    <string name="paused">ПАЎЗА</string>
+    <string name="pause">Паўза</string>
+    <string name="resume">Працягнуць</string>
+    <string name="stop">Спыніць</string>
+    <string name="cancel">Скасаваць</string>
+    <string name="stop_dialog_title">Спыніць трэніроўку?</string>
+    <string name="stop_dialog_message">Вы ўпэўнены? Прагрэс гэтай трэніроўкі будзе страчаны.</string>
+    <string name="sound_on">Гук уключаны</string>
+    <string name="sound_off">Гук выключаны</string>
+    <string name="workout_complete">Трэніроўка завершана!</string>
+    <string name="all_time_stats">За ўвесь час</string>
+    <string name="done">Гатова</string>
+
+    <plurals name="workouts_count">
+        <item quantity="one">%1$d трэніроўка</item>
+        <item quantity="few">%1$d трэніроўкі</item>
+        <item quantity="many">%1$d трэніровак</item>
+        <item quantity="other">%1$d трэніроўкі</item>
+    </plurals>
+
+    <plurals name="minutes_count">
+        <item quantity="one">%1$d хвіліна</item>
+        <item quantity="few">%1$d хвіліны</item>
+        <item quantity="many">%1$d хвілін</item>
+        <item quantity="other">%1$d хвіліны</item>
+    </plurals>
+</resources>

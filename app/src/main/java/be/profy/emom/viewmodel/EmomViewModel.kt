@@ -107,10 +107,8 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
             ?.coerceIn(MIN_ROUND_SECONDS, MAX_ROUND_SECONDS) ?: return
         prefs.setLastMinutes(minutes)
         prefs.setLastRoundSeconds(roundSeconds)
-        val enteredName = _uiState.value.specialName.trim()
-        prefs.setSpecialSetName(enteredName)
-        // A blank name would leave the on-screen warning with nothing to announce.
-        val specialName = enteredName.ifEmpty { DEFAULT_SPECIAL_NAME }
+        val specialName = _uiState.value.specialName.trim()
+        prefs.setSpecialSetName(specialName)
         roundDurationMs = roundSeconds * 1000L
         warnedSeconds.clear()
         specialAnnounced = false
@@ -298,7 +296,6 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         private const val PREP_SECONDS = 10
         private const val PREP_MS = PREP_SECONDS * 1000L
         private const val WARNING_SECONDS = 3
-        private const val DEFAULT_SPECIAL_NAME = "Special"
         // Shared with WorkoutScreen: the heads-up covers the last quarter of the round.
         const val SPECIAL_WARNING_FRACTION = 0.75f
         private const val MIN_ROUND_SECONDS = 5
