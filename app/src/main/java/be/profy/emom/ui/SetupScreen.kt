@@ -47,8 +47,9 @@ fun SetupScreen(
     onSpecialEveryChange: (Int) -> Unit,
     onStart: () -> Unit,
     onOpenAbout: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier =
                 Modifier

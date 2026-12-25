@@ -29,9 +29,10 @@ fun FinishedScreen(
     totalWorkouts: Int,
     totalWorkoutMinutes: Int,
     onDone: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(32.dp),
+        modifier = modifier.fillMaxSize().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

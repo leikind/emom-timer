@@ -30,12 +30,15 @@ private const val PUBLISHER = "Profy CommV"
 private const val WEBSITE = "http://profy.be"
 
 @Composable
-fun AboutScreen(onClose: () -> Unit) {
+fun AboutScreen(
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val uriHandler = LocalUriHandler.current
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
     BackHandler(onBack = onClose)
 
-    Column(modifier = Modifier.fillMaxSize().systemBarsPadding().padding(32.dp)) {
+    Column(modifier = modifier.fillMaxSize().systemBarsPadding().padding(32.dp)) {
         Column(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),

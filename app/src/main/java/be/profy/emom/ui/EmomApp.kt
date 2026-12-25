@@ -22,7 +22,10 @@ import be.profy.emom.viewmodel.EmomViewModel
 import be.profy.emom.viewmodel.Phase
 
 @Composable
-fun EmomApp(viewModel: EmomViewModel = viewModel()) {
+fun EmomApp(
+    modifier: Modifier = Modifier,
+    viewModel: EmomViewModel = viewModel(),
+) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -38,7 +41,7 @@ fun EmomApp(viewModel: EmomViewModel = viewModel()) {
     }
 
     Surface(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
     ) {
         when (uiState.phase) {

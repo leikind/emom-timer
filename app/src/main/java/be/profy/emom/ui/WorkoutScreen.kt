@@ -36,6 +36,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -69,6 +70,7 @@ fun WorkoutScreen(
     onResume: () -> Unit,
     onStop: () -> Unit,
     onToggleSound: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
     androidx.compose.runtime.DisposableEffect(Unit) {
@@ -81,7 +83,7 @@ fun WorkoutScreen(
     BackHandler { showStopConfirm = true }
 
     // Bumped on every sound toggle so the speaker icon flashes again on repeated taps.
-    var soundTapCount by remember { mutableStateOf(0) }
+    var soundTapCount by remember { mutableIntStateOf(0) }
     val soundIconAlpha = remember { Animatable(0f) }
     LaunchedEffect(soundTapCount) {
         if (soundTapCount == 0) return@LaunchedEffect
@@ -141,7 +143,7 @@ fun WorkoutScreen(
         }
 
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = modifier.fillMaxSize().padding(24.dp),
     ) {
         val isShort = maxHeight < SHORT_WINDOW_HEIGHT
         val ringSize = if (isShort) 256.dp else 320.dp
