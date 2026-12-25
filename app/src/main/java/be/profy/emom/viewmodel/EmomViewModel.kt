@@ -5,6 +5,19 @@ import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import be.profy.emom.audio.SignalPlayer
+import be.profy.emom.core.Finished
+import be.profy.emom.core.InPrep
+import be.profy.emom.core.InRound
+import be.profy.emom.core.PREP_MS
+import be.profy.emom.core.PREP_SECONDS
+import be.profy.emom.core.TimerClock
+import be.profy.emom.core.WorkoutPlan
+import be.profy.emom.core.WorkoutPosition
+import be.profy.emom.core.clampRoundSeconds
+import be.profy.emom.core.clampRounds
+import be.profy.emom.core.isSpecialWarningDue
+import be.profy.emom.core.warningSecond
+import be.profy.emom.core.workoutPosition
 import be.profy.emom.data.PrefsRepository
 import be.profy.emom.timer.WorkoutBackground
 import be.profy.emom.timer.WorkoutStatus
@@ -16,7 +29,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 enum class Phase { SETUP, PREP, RUNNING, FINISHED }
 
@@ -62,12 +74,8 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
 
     private var timerJob: Job? = null
 
-    // elapsedRealtime() timestamp at which the current prep countdown / round ends.
-    private var phaseDeadline: Long = 0L
-    private var pausedAt: Long = 0L
-
-    // Duration of one round, in milliseconds. Set from user input at start().
-    private var roundDurationMs: Long = PrefsRepository.DEFAULT_ROUND_SECONDS * 1000L
+    private lateinit var plan: WorkoutPlan
+    private lateinit var clock: TimerClock
 
     // Which of the 3-2-1 warning seconds have already fired for the current prep/round window.
     private val warnedSeconds = mutableSetOf<Int>()
@@ -107,17 +115,21 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun start() {
-        val minutes = _uiState.value.minutesInput.toIntOrNull()?.coerceIn(1, 999) ?: return
-        val roundSeconds = _uiState.value.roundSecondsInput.toIntOrNull()
-            ?.coerceIn(MIN_ROUND_SECONDS, MAX_ROUND_SECONDS) ?: return
+        val minutes = _uiState.value.minutesInput.toIntOrNull()?.let(::clampRounds) ?: return
+        val roundSeconds = _uiState.value.roundSecondsInput.toIntOrNull()?.let(::clampRoundSeconds) ?: return
         prefs.setLastMinutes(minutes)
         prefs.setLastRoundSeconds(roundSeconds)
         val specialName = _uiState.value.specialName.trim()
         prefs.setSpecialSetName(specialName)
-        roundDurationMs = roundSeconds * 1000L
+        plan = WorkoutPlan(
+            rounds = minutes,
+            roundMs = roundSeconds * 1000L,
+            specialEnabled = _uiState.value.specialEnabled,
+            specialEvery = _uiState.value.specialEvery,
+        )
         warnedSeconds.clear()
         specialAnnounced = false
-        phaseDeadline = SystemClock.elapsedRealtime() + PREP_MS
+        clock = TimerClock(startedAt = SystemClock.elapsedRealtime())
         _uiState.update {
             it.copy(
                 phase = Phase.PREP,
@@ -131,7 +143,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
                 isPaused = false,
             )
         }
-        background.start(PREP_MS, PREP_MS + minutes * roundDurationMs)
+        background.start(PREP_MS, plan.totalMs)
         runTimerLoop()
     }
 
@@ -147,15 +159,52 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun tick() {
         val state = _uiState.value
-        if (state.isPaused) return
+        if (state.isPaused || state.phase !in ACTIVE_PHASES) return
 
-        val now = SystemClock.elapsedRealtime()
-        val msLeft = phaseDeadline - now
+        val position = workoutPosition(plan, clock.elapsed(SystemClock.elapsedRealtime()))
+        if (position is InRound && (state.phase == Phase.PREP || position.round != state.currentMinute)) {
+            warnedSeconds.clear()
+            specialAnnounced = false
+            playStartTone()
+            background.show(WorkoutStatus.Round(position.round, plan.rounds), position.leftMs)
+        }
+        warningSecond(plan, position)?.let { if (warnedSeconds.add(it)) playWarningBeep() }
+        if (!specialAnnounced && isSpecialWarningDue(plan, position)) {
+            specialAnnounced = true
+            playSpecialWarning()
+        }
+        show(position)
+    }
 
-        when (state.phase) {
-            Phase.PREP -> tickCountdown(msLeft, now, isPrep = true, state = state)
-            Phase.RUNNING -> tickCountdown(msLeft, now, isPrep = false, state = state)
-            else -> Unit
+    private fun show(position: WorkoutPosition) {
+        when (position) {
+            is InPrep -> _uiState.update { it.copy(prepSecondsLeft = position.secondsLeft) }
+            is InRound -> _uiState.update {
+                it.copy(
+                    phase = Phase.RUNNING,
+                    currentMinute = position.round,
+                    minuteProgress = position.progress,
+                    minuteSecondsElapsed = position.secondsElapsed,
+                    minuteSecondsLeft = position.secondsLeft,
+                    prepSecondsLeft = 0,
+                )
+            }
+            Finished -> finish()
+        }
+    }
+
+    private fun finish() {
+        timerJob?.cancel()
+        background.stop()
+        prefs.recordCompletedWorkout(plan.minutes)
+        _uiState.update {
+            it.copy(
+                phase = Phase.FINISHED,
+                minuteProgress = 1f,
+                completedMinutes = plan.minutes,
+                totalWorkouts = prefs.getTotalWorkouts(),
+                totalWorkoutMinutes = prefs.getTotalMinutes(),
+            )
         }
     }
 
@@ -171,88 +220,6 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         if (_uiState.value.soundEnabled) signalPlayer.playSpecialWarning()
     }
 
-    private fun nextRoundIsSpecial(state: UiState): Boolean =
-        state.specialEnabled &&
-            state.specialEvery > 0 &&
-            state.currentMinute < state.totalMinutes &&
-            (state.currentMinute + 1) % state.specialEvery == 0
-
-    private fun tickCountdown(msLeft: Long, now: Long, isPrep: Boolean, state: UiState) {
-        val secondsLeft = ((msLeft + 999) / 1000).toInt().coerceAtLeast(0)
-        // The 3-2-1 warning announces the next round, so the final round gets none.
-        val isLastRound = !isPrep && state.currentMinute >= state.totalMinutes
-        if (!isLastRound && secondsLeft in 1..WARNING_SECONDS && warnedSeconds.add(secondsLeft)) {
-            playWarningBeep()
-        }
-
-        if (msLeft > 0) {
-            if (isPrep) {
-                _uiState.update { it.copy(prepSecondsLeft = secondsLeft) }
-            } else {
-                val progress = 1f - (msLeft.toFloat() / roundDurationMs)
-                val maxElapsedSeconds = (roundDurationMs / 1000).toInt().coerceAtLeast(1) - 1
-                val elapsedSeconds = ((roundDurationMs - msLeft) / 1000).toInt().coerceIn(0, maxElapsedSeconds)
-                if (!specialAnnounced &&
-                    progress >= SPECIAL_WARNING_FRACTION &&
-                    nextRoundIsSpecial(state)
-                ) {
-                    specialAnnounced = true
-                    playSpecialWarning()
-                }
-                _uiState.update {
-                    it.copy(
-                        minuteProgress = progress.coerceIn(0f, 1f),
-                        minuteSecondsElapsed = elapsedSeconds,
-                        minuteSecondsLeft = secondsLeft,
-                    )
-                }
-            }
-            return
-        }
-
-        // Deadline reached: advance to the next segment.
-        warnedSeconds.clear()
-        specialAnnounced = false
-        if (isPrep) {
-            playStartTone()
-            phaseDeadline = now + roundDurationMs
-            _uiState.update {
-                it.copy(
-                    phase = Phase.RUNNING,
-                    currentMinute = 1,
-                    minuteProgress = 0f,
-                    minuteSecondsElapsed = 0,
-                    minuteSecondsLeft = 0,
-                    prepSecondsLeft = 0,
-                )
-            }
-            background.show(status(), roundDurationMs)
-            return
-        }
-
-        val nextMinute = state.currentMinute + 1
-        if (nextMinute > state.totalMinutes) {
-            timerJob?.cancel()
-            background.stop()
-            val completedMinutes = (state.totalMinutes * roundDurationMs / 60_000f).roundToInt()
-            prefs.recordCompletedWorkout(completedMinutes)
-            _uiState.update {
-                it.copy(
-                    phase = Phase.FINISHED,
-                    minuteProgress = 1f,
-                    completedMinutes = completedMinutes,
-                    totalWorkouts = prefs.getTotalWorkouts(),
-                    totalWorkoutMinutes = prefs.getTotalMinutes(),
-                )
-            }
-        } else {
-            playStartTone()
-            phaseDeadline = now + roundDurationMs
-            _uiState.update { it.copy(currentMinute = nextMinute, minuteProgress = 0f, minuteSecondsElapsed = 0, minuteSecondsLeft = 0) }
-            background.show(status(), roundDurationMs)
-        }
-    }
-
     fun toggleSound() {
         val enabled = !_uiState.value.soundEnabled
         prefs.setSoundEnabled(enabled)
@@ -262,18 +229,23 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
     fun pause() {
         val state = _uiState.value
         if (state.phase !in ACTIVE_PHASES || state.isPaused) return
-        pausedAt = SystemClock.elapsedRealtime()
+        clock = clock.pause(SystemClock.elapsedRealtime())
         _uiState.update { it.copy(isPaused = true) }
         background.pause(status())
     }
 
     fun resume() {
         if (!_uiState.value.isPaused) return
-        val pausedDuration = SystemClock.elapsedRealtime() - pausedAt
-        phaseDeadline += pausedDuration
+        val now = SystemClock.elapsedRealtime()
+        clock = clock.resume(now)
         _uiState.update { it.copy(isPaused = false) }
-        val leftMs = phaseDeadline - SystemClock.elapsedRealtime()
-        background.resume(status(), leftMs, leftMs + roundsAfterCurrentPhase() * roundDurationMs)
+        val elapsedMs = clock.elapsed(now)
+        val leftMs = when (val position = workoutPosition(plan, elapsedMs)) {
+            is InPrep -> position.leftMs
+            is InRound -> position.leftMs
+            Finished -> 0L
+        }
+        background.resume(status(), leftMs, plan.totalMs - elapsedMs)
     }
 
     private fun status(): WorkoutStatus {
@@ -283,11 +255,6 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             WorkoutStatus.Round(state.currentMinute, state.totalMinutes)
         }
-    }
-
-    private fun roundsAfterCurrentPhase(): Int {
-        val state = _uiState.value
-        return if (state.phase == Phase.PREP) state.totalMinutes else state.totalMinutes - state.currentMinute
     }
 
     fun stop() {
@@ -322,13 +289,6 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val TICK_MS = 100L
-        private const val PREP_SECONDS = 10
-        private const val PREP_MS = PREP_SECONDS * 1000L
-        private const val WARNING_SECONDS = 3
-        // Shared with WorkoutScreen: the heads-up covers the last quarter of the round.
-        const val SPECIAL_WARNING_FRACTION = 0.75f
-        private const val MIN_ROUND_SECONDS = 5
-        private const val MAX_ROUND_SECONDS = 3600
         private val ACTIVE_PHASES = setOf(Phase.PREP, Phase.RUNNING)
     }
 }

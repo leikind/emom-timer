@@ -70,4 +70,10 @@ dependencies {
     implementation(libs.compose.material.icons.extended)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
+
+    testImplementation(libs.junit)
+}
+
+tasks.matching { it.name in setOf("assembleDebug", "assembleRelease", "bundleRelease", "installDebug") }.configureEach {
+    dependsOn("testDebugUnitTest")
 }

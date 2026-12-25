@@ -57,7 +57,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import be.profy.emom.R
-import be.profy.emom.viewmodel.EmomViewModel
+import be.profy.emom.core.SPECIAL_WARNING_FRACTION
+import be.profy.emom.core.isSpecialRound
 import be.profy.emom.viewmodel.Phase
 import be.profy.emom.viewmodel.UiState
 
@@ -97,17 +98,15 @@ fun WorkoutScreen(
     }
 
     // A special set recurs every Nth round; the heads-up appears a quarter of a round before it.
-    val specialEvery = uiState.specialEvery
-    val hasSpecial = uiState.specialEnabled && specialEvery > 0
-    val isSpecialRound = hasSpecial && !isPrep && uiState.currentMinute % specialEvery == 0
+    val currentIsSpecial = !isPrep &&
+        isSpecialRound(uiState.currentMinute, uiState.specialEnabled, uiState.specialEvery)
     // The special highlight spans exactly one round length: it turns on three quarters into
     // the round before and turns off at the same point inside the special round itself.
-    val specialHighlight = isSpecialRound &&
-        uiState.minuteProgress < EmomViewModel.SPECIAL_WARNING_FRACTION
-    val nextRoundIsSpecial = hasSpecial && !isPrep &&
+    val specialHighlight = currentIsSpecial && uiState.minuteProgress < SPECIAL_WARNING_FRACTION
+    val nextRoundIsSpecial = !isPrep &&
         uiState.currentMinute < uiState.totalMinutes &&
-        (uiState.currentMinute + 1) % specialEvery == 0
-    val specialWarning = nextRoundIsSpecial && uiState.minuteProgress >= EmomViewModel.SPECIAL_WARNING_FRACTION
+        isSpecialRound(uiState.currentMinute + 1, uiState.specialEnabled, uiState.specialEvery)
+    val specialWarning = nextRoundIsSpecial && uiState.minuteProgress >= SPECIAL_WARNING_FRACTION
 
     val breathTransition = rememberInfiniteTransition(label = "specialBreath")
     val breath by breathTransition.animateFloat(

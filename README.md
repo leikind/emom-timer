@@ -28,7 +28,8 @@ Requires JDK 17 or newer and the Android SDK with platform `android-37.2`
 (`sdkmanager "platforms;android-37.2"`). `minSdk` is 26. Set `ANDROID_HOME`, or write `sdk.dir=...` in
 `local.properties`.
 
-Unit tests and lint: `bin/test`. The app has no unit tests yet, so for now it runs lint only.
+Unit tests and lint: `bin/test`. The tests check the workout timing and the sound decisions in `core/`,
+which is pure Kotlin without Android. Every build runs them first, so a failing test stops it.
 
 ## Install on your phone
 
@@ -61,7 +62,7 @@ It uses the emulator that is already running, or starts the AVD you name (defaul
 bin/release
 ```
 
-It builds `app/build/outputs/bundle/release/app-release.aab`, signed with your upload key. The first
+It runs the tests and builds `app/build/outputs/bundle/release/app-release.aab`, signed with your upload key. The first
 time, it explains how to create the key and a `keystore.properties` file pointing to it. Git ignores
 that file and any `*.jks`; keep the key and its passwords safe and outside the project. Raise
 `versionCode` in `app/build.gradle.kts` before each upload.
