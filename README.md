@@ -23,8 +23,9 @@ The setup screen shows the app version and author.
 ./gradlew assembleDebug     # build the debug APK
 ```
 
-Requires JDK 17 or newer and the Android SDK (compileSdk 36, minSdk 26). Set `ANDROID_HOME`, or write
-`sdk.dir=...` in `local.properties`.
+Requires JDK 17 or newer and the Android SDK with platform `android-37.2`
+(`sdkmanager "platforms;android-37.2"`). `minSdk` is 26. Set `ANDROID_HOME`, or write `sdk.dir=...` in
+`local.properties`.
 
 Unit tests and lint: `bin/test`. The app has no unit tests yet, so for now it runs lint only.
 

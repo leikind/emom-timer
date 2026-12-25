@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,8 +23,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.VolumeOff
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -36,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +51,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -71,8 +74,8 @@ fun WorkoutScreen(
         onDispose { view.keepScreenOn = false }
     }
 
-    var showStats by remember { mutableStateOf(false) }
-    var showStopConfirm by remember { mutableStateOf(false) }
+    var showStats by rememberSaveable { mutableStateOf(false) }
+    var showStopConfirm by rememberSaveable { mutableStateOf(false) }
 
     // Bumped on every sound toggle so the speaker icon flashes again on repeated taps.
     var soundTapCount by remember { mutableStateOf(0) }
@@ -130,9 +133,12 @@ fun WorkoutScreen(
         0
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier.fillMaxSize().padding(24.dp),
     ) {
+        val isShort = maxHeight < SHORT_WINDOW_HEIGHT
+        val ringSize = if (isShort) 256.dp else 320.dp
+
         Column(
             modifier = Modifier.align(androidx.compose.ui.BiasAlignment(0f, -0.35f)),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -149,7 +155,7 @@ fun WorkoutScreen(
 
             Box(
                 modifier = Modifier
-                    .size(320.dp)
+                    .size(ringSize)
                     .clickable {
                         onToggleSound()
                         soundTapCount++
@@ -157,6 +163,7 @@ fun WorkoutScreen(
                 contentAlignment = Alignment.Center,
             ) {
                 ProgressRing(
+                    ringSize = ringSize,
                     progress = progress.coerceIn(0f, 1f),
                     color = if (specialWarning || specialHighlight) {
                         MaterialTheme.colorScheme.tertiary
@@ -246,9 +253,9 @@ fun WorkoutScreen(
                 if (soundIconAlpha.value > 0f) {
                     Icon(
                         imageVector = if (uiState.soundEnabled) {
-                            Icons.Filled.VolumeUp
+                            Icons.AutoMirrored.Filled.VolumeUp
                         } else {
-                            Icons.Filled.VolumeOff
+                            Icons.AutoMirrored.Filled.VolumeOff
                         },
                         contentDescription = stringResource(
                             if (uiState.soundEnabled) R.string.sound_on else R.string.sound_off,
@@ -263,7 +270,7 @@ fun WorkoutScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(88.dp))
+            Spacer(modifier = Modifier.height(if (isShort) 16.dp else 88.dp))
 
             Box(
                 modifier = Modifier
@@ -412,11 +419,11 @@ fun WorkoutScreen(
 }
 
 @Composable
-private fun ProgressRing(progress: Float, color: Color) {
+private fun ProgressRing(ringSize: Dp, progress: Float, color: Color) {
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
     val progressColor = color
 
-    Canvas(modifier = Modifier.size(320.dp)) {
+    Canvas(modifier = Modifier.size(ringSize)) {
         val strokeWidth = 36.dp.toPx()
         val diameter = size.minDimension - strokeWidth
         val topLeft = androidx.compose.ui.geometry.Offset(
@@ -465,3 +472,4 @@ private fun ProgressStripe(progress: Float, modifier: Modifier = Modifier) {
 }
 
 private const val COUNTDOWN_SECONDS = 3
+private val SHORT_WINDOW_HEIGHT = 640.dp
