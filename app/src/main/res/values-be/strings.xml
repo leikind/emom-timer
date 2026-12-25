@@ -22,6 +22,11 @@
     <string name="done">Гатова</string>
     <string name="notification_channel">Таймер трэніроўкі</string>
     <string name="notification_round">Раўнд %1$s / %2$s</string>
+    <string name="about">Пра праграму</string>
+    <string name="version_n">Версія %1$s</string>
+    <string name="made_by">Аўтар: %1$s · %2$s</string>
+    <string name="licensed_under">Ліцэнзія: PolyForm Noncommercial License 1.0.0</string>
+    <string name="close">Закрыць</string>
 
     <plurals name="workouts_count">
         <item quantity="one">%1$d трэніроўка</item>

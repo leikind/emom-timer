@@ -22,6 +22,11 @@
     <string name="done">හරි</string>
     <string name="notification_channel">ව්‍යායාම කාල ගණකය</string>
     <string name="notification_round">වටය %1$s / %2$s</string>
+    <string name="about">පිළිබඳ</string>
+    <string name="version_n">අනුවාදය %1$s</string>
+    <string name="made_by">නිර්මාණය: %1$s · %2$s</string>
+    <string name="licensed_under">බලපත්‍රය: PolyForm Noncommercial License 1.0.0</string>
+    <string name="close">වසන්න</string>
 
     <plurals name="workouts_count">
         <item quantity="one">ව්‍යායාම %1$d</item>

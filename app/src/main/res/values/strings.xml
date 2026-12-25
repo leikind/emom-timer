@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">EMOM Timer</string>
-    <string name="version_and_author" translatable="false">v%1$s — Yuri Leikind</string>
+    <string name="copyright" translatable="false">© 2026 Profy CommV</string>
     <string name="round_progress" translatable="false">%1$s / %2$s</string>
     <string name="percent" translatable="false">%1$s%%</string>
 
@@ -27,6 +27,11 @@
     <string name="done">Done</string>
     <string name="notification_channel">Workout timer</string>
     <string name="notification_round">Round %1$s / %2$s</string>
+    <string name="about">About</string>
+    <string name="version_n">Version %1$s</string>
+    <string name="made_by">Made by %1$s · %2$s</string>
+    <string name="licensed_under">Licensed under the PolyForm Noncommercial License 1.0.0</string>
+    <string name="close">Close</string>
 
     <plurals name="workouts_count">
         <item quantity="one">%1$d workout</item>

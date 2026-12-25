@@ -22,6 +22,11 @@
     <string name="done">เสร็จสิ้น</string>
     <string name="notification_channel">ตัวจับเวลาออกกำลังกาย</string>
     <string name="notification_round">รอบ %1$s / %2$s</string>
+    <string name="about">เกี่ยวกับ</string>
+    <string name="version_n">เวอร์ชัน %1$s</string>
+    <string name="made_by">สร้างโดย %1$s · %2$s</string>
+    <string name="licensed_under">สัญญาอนุญาต: PolyForm Noncommercial License 1.0.0</string>
+    <string name="close">ปิด</string>
 
     <plurals name="workouts_count">
         <item quantity="other">ออกกำลังกาย %1$d ครั้ง</item>

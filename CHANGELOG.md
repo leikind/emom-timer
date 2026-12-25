@@ -14,6 +14,7 @@
 - Going back during a workout now asks before stopping it
 - The status bar icons are now readable when the phone uses the light theme
 - The workout keeps running with its sounds when the app is in the background or the screen is off, and a notification shows the round and the time left
+- New About screen with the version, credits and license, opened from a small link at the bottom of the setup screen; the version and author line is gone from the top
 - The app now targets Android 17 and is built with current tools and libraries; on tablets it can rotate, and the workout screen fits a low landscape window
 - The application ID is now `be.profy.emom`, so this version installs as a new app next to the old one and starts with default settings
 

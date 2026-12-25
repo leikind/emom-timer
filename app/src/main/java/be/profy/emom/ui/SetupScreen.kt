@@ -1,5 +1,6 @@
 package be.profy.emom.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,11 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import be.profy.emom.BuildConfig
 import be.profy.emom.R
 import be.profy.emom.data.PrefsRepository
 
@@ -47,6 +46,7 @@ fun SetupScreen(
     specialEvery: Int,
     onSpecialEveryChange: (Int) -> Unit,
     onStart: () -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -63,14 +63,6 @@ fun SetupScreen(
             verticalArrangement = Arrangement.Top,
         ) {
             Spacer(modifier = Modifier.height(72.dp))
-
-            Text(
-                text = stringResource(R.string.version_and_author, BuildConfig.VERSION_NAME),
-                fontSize = 20.sp,
-                textAlign = TextAlign.Center,
-            )
-
-            Spacer(modifier = Modifier.height(40.dp))
 
             Text(
                 text = stringResource(R.string.app_name),
@@ -176,6 +168,16 @@ fun SetupScreen(
             ) {
                 Text(stringResource(R.string.start), fontSize = 18.sp)
             }
+
+            Text(
+                text = stringResource(R.string.about),
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .padding(top = 16.dp)
+                    .clickable(onClick = onOpenAbout)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            )
         }
     }
 }

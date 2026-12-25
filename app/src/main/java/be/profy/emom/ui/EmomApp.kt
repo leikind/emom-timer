@@ -11,6 +11,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
@@ -23,6 +26,7 @@ fun EmomApp(viewModel: EmomViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    var aboutOpen by rememberSaveable { mutableStateOf(false) }
 
     fun start() {
         val needsAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -37,19 +41,24 @@ fun EmomApp(viewModel: EmomViewModel = viewModel()) {
         color = MaterialTheme.colorScheme.background,
     ) {
         when (uiState.phase) {
-            Phase.SETUP -> SetupScreen(
-                minutesInput = uiState.minutesInput,
-                onMinutesInputChange = viewModel::onMinutesInputChange,
-                roundSecondsInput = uiState.roundSecondsInput,
-                onRoundSecondsInputChange = viewModel::onRoundSecondsInputChange,
-                specialEnabled = uiState.specialEnabled,
-                onSpecialEnabledChange = viewModel::onSpecialEnabledChange,
-                specialName = uiState.specialName,
-                onSpecialNameChange = viewModel::onSpecialNameChange,
-                specialEvery = uiState.specialEvery,
-                onSpecialEveryChange = viewModel::onSpecialEveryChange,
-                onStart = ::start,
-            )
+            Phase.SETUP -> if (aboutOpen) {
+                AboutScreen(onClose = { aboutOpen = false })
+            } else {
+                SetupScreen(
+                    minutesInput = uiState.minutesInput,
+                    onMinutesInputChange = viewModel::onMinutesInputChange,
+                    roundSecondsInput = uiState.roundSecondsInput,
+                    onRoundSecondsInputChange = viewModel::onRoundSecondsInputChange,
+                    specialEnabled = uiState.specialEnabled,
+                    onSpecialEnabledChange = viewModel::onSpecialEnabledChange,
+                    specialName = uiState.specialName,
+                    onSpecialNameChange = viewModel::onSpecialNameChange,
+                    specialEvery = uiState.specialEvery,
+                    onSpecialEveryChange = viewModel::onSpecialEveryChange,
+                    onStart = ::start,
+                    onOpenAbout = { aboutOpen = true },
+                )
+            }
 
             Phase.PREP, Phase.RUNNING -> WorkoutScreen(
                 uiState = uiState,

@@ -22,6 +22,11 @@
     <string name="done">ပြီးပြီ</string>
     <string name="notification_channel">လေ့ကျင့်ခန်း အချိန်တိုင်းကိရိယာ</string>
     <string name="notification_round">အချီ %1$s / %2$s</string>
+    <string name="about">အကြောင်း</string>
+    <string name="version_n">ဗားရှင်း %1$s</string>
+    <string name="made_by">ဖန်တီးသူ %1$s · %2$s</string>
+    <string name="licensed_under">လိုင်စင်: PolyForm Noncommercial License 1.0.0</string>
+    <string name="close">ပိတ်ရန်</string>
 
     <plurals name="workouts_count">
         <item quantity="other">လေ့ကျင့်ခန်း %1$s ကြိမ်</item>

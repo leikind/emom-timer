@@ -22,6 +22,11 @@
     <string name="done">Готово</string>
     <string name="notification_channel">Таймер тренировки</string>
     <string name="notification_round">Раунд %1$s / %2$s</string>
+    <string name="about">О приложении</string>
+    <string name="version_n">Версия %1$s</string>
+    <string name="made_by">Автор: %1$s · %2$s</string>
+    <string name="licensed_under">Лицензия: PolyForm Noncommercial License 1.0.0</string>
+    <string name="close">Закрыть</string>
 
     <plurals name="workouts_count">
         <item quantity="one">%1$d тренировка</item>
