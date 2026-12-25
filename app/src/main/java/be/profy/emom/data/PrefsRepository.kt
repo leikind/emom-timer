@@ -2,8 +2,9 @@ package be.profy.emom.data
 
 import android.content.Context
 
-class PrefsRepository(context: Context) {
-
+class PrefsRepository(
+    context: Context,
+) {
     private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun getLastMinutes(): Int = prefs.getInt(KEY_LAST_MINUTES, DEFAULT_MINUTES)
@@ -47,7 +48,8 @@ class PrefsRepository(context: Context) {
     fun getTotalMinutes(): Int = prefs.getInt(KEY_TOTAL_MINUTES, 0)
 
     fun recordCompletedWorkout(minutes: Int) {
-        prefs.edit()
+        prefs
+            .edit()
             .putInt(KEY_TOTAL_WORKOUTS, getTotalWorkouts() + 1)
             .putInt(KEY_TOTAL_MINUTES, getTotalMinutes() + minutes)
             .apply()

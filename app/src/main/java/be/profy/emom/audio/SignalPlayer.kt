@@ -16,7 +16,6 @@ import kotlin.math.sin
  * (rather than a harsh beep) marking the start of prep/each new minute.
  */
 class SignalPlayer {
-
     private val mainHandler = Handler(Looper.getMainLooper())
 
     fun playWarningBeep() {
@@ -42,7 +41,11 @@ class SignalPlayer {
 
     fun release() = Unit
 
-    private fun generateTone(frequencyHz: Double, durationMs: Int, amplitude: Double): ShortArray {
+    private fun generateTone(
+        frequencyHz: Double,
+        durationMs: Int,
+        amplitude: Double,
+    ): ShortArray {
         val sampleCount = SAMPLE_RATE * durationMs / 1000
         val fadeSamples = (SAMPLE_RATE * 0.015).toInt().coerceAtLeast(1)
         val samples = ShortArray(sampleCount)
@@ -58,22 +61,27 @@ class SignalPlayer {
 
     private fun playSamples(samples: ShortArray) {
         runCatching {
-            val attributes = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build()
-            val format = AudioFormat.Builder()
-                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                .setSampleRate(SAMPLE_RATE)
-                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                .build()
-            val track = AudioTrack(
-                attributes,
-                format,
-                samples.size * 2,
-                AudioTrack.MODE_STATIC,
-                AudioManager.AUDIO_SESSION_ID_GENERATE,
-            )
+            val attributes =
+                AudioAttributes
+                    .Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            val format =
+                AudioFormat
+                    .Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(SAMPLE_RATE)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build()
+            val track =
+                AudioTrack(
+                    attributes,
+                    format,
+                    samples.size * 2,
+                    AudioTrack.MODE_STATIC,
+                    AudioManager.AUDIO_SESSION_ID_GENERATE,
+                )
             track.write(samples, 0, samples.size)
             track.play()
             val durationMs = samples.size * 1000L / SAMPLE_RATE

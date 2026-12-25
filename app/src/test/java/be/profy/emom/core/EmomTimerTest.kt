@@ -6,13 +6,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EmomTimerTest {
-
     private val plan = WorkoutPlan(rounds = 6, roundMs = 60_000)
 
-    private fun at(round: Int, inRoundMs: Long) = PREP_MS + (round - 1) * 60_000L + inRoundMs
+    private fun at(
+        round: Int,
+        inRoundMs: Long,
+    ) = PREP_MS + (round - 1) * 60_000L + inRoundMs
 
-    private fun roundAt(elapsedMs: Long, plan: WorkoutPlan = this.plan) =
-        workoutPosition(plan, elapsedMs) as InRound
+    private fun roundAt(
+        elapsedMs: Long,
+        plan: WorkoutPlan = this.plan,
+    ) = workoutPosition(plan, elapsedMs) as InRound
 
     private fun warningsIn(round: Int) =
         (0L until 60_000L step 100).mapNotNull { warningSecond(plan, roundAt(at(round, it))) }.distinct()
@@ -130,7 +134,12 @@ class EmomTimerTest {
 
     @Test
     fun `two pauses add up`() {
-        val clock = TimerClock(startedAt = 0).pause(10_000).resume(20_000).pause(30_000).resume(45_000)
+        val clock =
+            TimerClock(startedAt = 0)
+                .pause(10_000)
+                .resume(20_000)
+                .pause(30_000)
+                .resume(45_000)
         assertEquals(35_000, clock.elapsed(60_000))
     }
 

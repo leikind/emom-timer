@@ -29,9 +29,10 @@ fun EmomApp(viewModel: EmomViewModel = viewModel()) {
     var aboutOpen by rememberSaveable { mutableStateOf(false) }
 
     fun start() {
-        val needsAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
+        val needsAsk =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
         if (needsAsk) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
         viewModel.start()
     }
@@ -41,39 +42,45 @@ fun EmomApp(viewModel: EmomViewModel = viewModel()) {
         color = MaterialTheme.colorScheme.background,
     ) {
         when (uiState.phase) {
-            Phase.SETUP -> if (aboutOpen) {
-                AboutScreen(onClose = { aboutOpen = false })
-            } else {
-                SetupScreen(
-                    minutesInput = uiState.minutesInput,
-                    onMinutesInputChange = viewModel::onMinutesInputChange,
-                    roundSecondsInput = uiState.roundSecondsInput,
-                    onRoundSecondsInputChange = viewModel::onRoundSecondsInputChange,
-                    specialEnabled = uiState.specialEnabled,
-                    onSpecialEnabledChange = viewModel::onSpecialEnabledChange,
-                    specialName = uiState.specialName,
-                    onSpecialNameChange = viewModel::onSpecialNameChange,
-                    specialEvery = uiState.specialEvery,
-                    onSpecialEveryChange = viewModel::onSpecialEveryChange,
-                    onStart = ::start,
-                    onOpenAbout = { aboutOpen = true },
+            Phase.SETUP -> {
+                if (aboutOpen) {
+                    AboutScreen(onClose = { aboutOpen = false })
+                } else {
+                    SetupScreen(
+                        minutesInput = uiState.minutesInput,
+                        onMinutesInputChange = viewModel::onMinutesInputChange,
+                        roundSecondsInput = uiState.roundSecondsInput,
+                        onRoundSecondsInputChange = viewModel::onRoundSecondsInputChange,
+                        specialEnabled = uiState.specialEnabled,
+                        onSpecialEnabledChange = viewModel::onSpecialEnabledChange,
+                        specialName = uiState.specialName,
+                        onSpecialNameChange = viewModel::onSpecialNameChange,
+                        specialEvery = uiState.specialEvery,
+                        onSpecialEveryChange = viewModel::onSpecialEveryChange,
+                        onStart = ::start,
+                        onOpenAbout = { aboutOpen = true },
+                    )
+                }
+            }
+
+            Phase.PREP, Phase.RUNNING -> {
+                WorkoutScreen(
+                    uiState = uiState,
+                    onPause = viewModel::pause,
+                    onResume = viewModel::resume,
+                    onStop = viewModel::stop,
+                    onToggleSound = viewModel::toggleSound,
                 )
             }
 
-            Phase.PREP, Phase.RUNNING -> WorkoutScreen(
-                uiState = uiState,
-                onPause = viewModel::pause,
-                onResume = viewModel::resume,
-                onStop = viewModel::stop,
-                onToggleSound = viewModel::toggleSound,
-            )
-
-            Phase.FINISHED -> FinishedScreen(
-                completedMinutes = uiState.completedMinutes,
-                totalWorkouts = uiState.totalWorkouts,
-                totalWorkoutMinutes = uiState.totalWorkoutMinutes,
-                onDone = viewModel::acknowledgeFinished,
-            )
+            Phase.FINISHED -> {
+                FinishedScreen(
+                    completedMinutes = uiState.completedMinutes,
+                    totalWorkouts = uiState.totalWorkouts,
+                    totalWorkoutMinutes = uiState.totalWorkoutMinutes,
+                    onDone = viewModel::acknowledgeFinished,
+                )
+            }
         }
     }
 }

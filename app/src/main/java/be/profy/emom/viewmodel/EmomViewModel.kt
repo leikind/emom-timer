@@ -52,24 +52,26 @@ data class UiState(
     val totalWorkoutMinutes: Int = 0,
 )
 
-class EmomViewModel(application: Application) : AndroidViewModel(application) {
-
+class EmomViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
     private val prefs = PrefsRepository(application)
     private val signalPlayer = SignalPlayer()
     private val background = WorkoutBackground(application)
 
-    private val _uiState = MutableStateFlow(
-        UiState(
-            minutesInput = prefs.getLastMinutes().toString(),
-            roundSecondsInput = prefs.getLastRoundSeconds().toString(),
-            soundEnabled = prefs.isSoundEnabled(),
-            specialEnabled = prefs.isSpecialSetEnabled(),
-            specialName = prefs.getSpecialSetName(),
-            specialEvery = prefs.getSpecialSetEvery(),
-            totalWorkouts = prefs.getTotalWorkouts(),
-            totalWorkoutMinutes = prefs.getTotalMinutes(),
+    private val _uiState =
+        MutableStateFlow(
+            UiState(
+                minutesInput = prefs.getLastMinutes().toString(),
+                roundSecondsInput = prefs.getLastRoundSeconds().toString(),
+                soundEnabled = prefs.isSoundEnabled(),
+                specialEnabled = prefs.isSpecialSetEnabled(),
+                specialName = prefs.getSpecialSetName(),
+                specialEvery = prefs.getSpecialSetEvery(),
+                totalWorkouts = prefs.getTotalWorkouts(),
+                totalWorkoutMinutes = prefs.getTotalMinutes(),
+            ),
         )
-    )
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     private var timerJob: Job? = null
@@ -115,18 +117,25 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun start() {
-        val minutes = _uiState.value.minutesInput.toIntOrNull()?.let(::clampRounds) ?: return
-        val roundSeconds = _uiState.value.roundSecondsInput.toIntOrNull()?.let(::clampRoundSeconds) ?: return
+        val minutes =
+            _uiState.value.minutesInput
+                .toIntOrNull()
+                ?.let(::clampRounds) ?: return
+        val roundSeconds =
+            _uiState.value.roundSecondsInput
+                .toIntOrNull()
+                ?.let(::clampRoundSeconds) ?: return
         prefs.setLastMinutes(minutes)
         prefs.setLastRoundSeconds(roundSeconds)
         val specialName = _uiState.value.specialName.trim()
         prefs.setSpecialSetName(specialName)
-        plan = WorkoutPlan(
-            rounds = minutes,
-            roundMs = roundSeconds * 1000L,
-            specialEnabled = _uiState.value.specialEnabled,
-            specialEvery = _uiState.value.specialEvery,
-        )
+        plan =
+            WorkoutPlan(
+                rounds = minutes,
+                roundMs = roundSeconds * 1000L,
+                specialEnabled = _uiState.value.specialEnabled,
+                specialEvery = _uiState.value.specialEvery,
+            )
         warnedSeconds.clear()
         specialAnnounced = false
         clock = TimerClock(startedAt = SystemClock.elapsedRealtime())
@@ -149,12 +158,13 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun runTimerLoop() {
         timerJob?.cancel()
-        timerJob = viewModelScope.launch {
-            while (isActive) {
-                tick()
-                delay(TICK_MS)
+        timerJob =
+            viewModelScope.launch {
+                while (isActive) {
+                    tick()
+                    delay(TICK_MS)
+                }
             }
-        }
     }
 
     private fun tick() {
@@ -178,18 +188,26 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun show(position: WorkoutPosition) {
         when (position) {
-            is InPrep -> _uiState.update { it.copy(prepSecondsLeft = position.secondsLeft) }
-            is InRound -> _uiState.update {
-                it.copy(
-                    phase = Phase.RUNNING,
-                    currentMinute = position.round,
-                    minuteProgress = position.progress,
-                    minuteSecondsElapsed = position.secondsElapsed,
-                    minuteSecondsLeft = position.secondsLeft,
-                    prepSecondsLeft = 0,
-                )
+            is InPrep -> {
+                _uiState.update { it.copy(prepSecondsLeft = position.secondsLeft) }
             }
-            Finished -> finish()
+
+            is InRound -> {
+                _uiState.update {
+                    it.copy(
+                        phase = Phase.RUNNING,
+                        currentMinute = position.round,
+                        minuteProgress = position.progress,
+                        minuteSecondsElapsed = position.secondsElapsed,
+                        minuteSecondsLeft = position.secondsLeft,
+                        prepSecondsLeft = 0,
+                    )
+                }
+            }
+
+            Finished -> {
+                finish()
+            }
         }
     }
 
@@ -240,11 +258,12 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         clock = clock.resume(now)
         _uiState.update { it.copy(isPaused = false) }
         val elapsedMs = clock.elapsed(now)
-        val leftMs = when (val position = workoutPosition(plan, elapsedMs)) {
-            is InPrep -> position.leftMs
-            is InRound -> position.leftMs
-            Finished -> 0L
-        }
+        val leftMs =
+            when (val position = workoutPosition(plan, elapsedMs)) {
+                is InPrep -> position.leftMs
+                is InRound -> position.leftMs
+                Finished -> 0L
+            }
         background.resume(status(), leftMs, plan.totalMs - elapsedMs)
     }
 
@@ -270,16 +289,17 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.value = freshSetupState()
     }
 
-    private fun freshSetupState() = UiState(
-        minutesInput = prefs.getLastMinutes().toString(),
-        roundSecondsInput = prefs.getLastRoundSeconds().toString(),
-        soundEnabled = prefs.isSoundEnabled(),
-        specialEnabled = prefs.isSpecialSetEnabled(),
-        specialName = prefs.getSpecialSetName(),
-        specialEvery = prefs.getSpecialSetEvery(),
-        totalWorkouts = prefs.getTotalWorkouts(),
-        totalWorkoutMinutes = prefs.getTotalMinutes(),
-    )
+    private fun freshSetupState() =
+        UiState(
+            minutesInput = prefs.getLastMinutes().toString(),
+            roundSecondsInput = prefs.getLastRoundSeconds().toString(),
+            soundEnabled = prefs.isSoundEnabled(),
+            specialEnabled = prefs.isSpecialSetEnabled(),
+            specialName = prefs.getSpecialSetName(),
+            specialEvery = prefs.getSpecialSetEvery(),
+            totalWorkouts = prefs.getTotalWorkouts(),
+            totalWorkoutMinutes = prefs.getTotalMinutes(),
+        )
 
     override fun onCleared() {
         timerJob?.cancel()

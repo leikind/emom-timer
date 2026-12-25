@@ -24,7 +24,10 @@ data class WorkoutPlan(
 
 sealed interface WorkoutPosition
 
-data class InPrep(val leftMs: Long, val secondsLeft: Int) : WorkoutPosition
+data class InPrep(
+    val leftMs: Long,
+    val secondsLeft: Int,
+) : WorkoutPosition
 
 data class InRound(
     val round: Int,
@@ -40,7 +43,10 @@ fun clampRounds(rounds: Int): Int = rounds.coerceIn(MIN_ROUNDS, MAX_ROUNDS)
 
 fun clampRoundSeconds(seconds: Int): Int = seconds.coerceIn(MIN_ROUND_SECONDS, MAX_ROUND_SECONDS)
 
-fun workoutPosition(plan: WorkoutPlan, elapsedMs: Long): WorkoutPosition {
+fun workoutPosition(
+    plan: WorkoutPlan,
+    elapsedMs: Long,
+): WorkoutPosition {
     if (elapsedMs < PREP_MS) {
         val leftMs = PREP_MS - elapsedMs
         return InPrep(leftMs, secondsLeft(leftMs))
@@ -59,16 +65,26 @@ fun workoutPosition(plan: WorkoutPlan, elapsedMs: Long): WorkoutPosition {
 }
 
 // The 3-2-1 warning announces the next round, so the last round gets none.
-fun warningSecond(plan: WorkoutPlan, position: WorkoutPosition): Int? = when (position) {
-    is InPrep -> position.secondsLeft
-    is InRound -> position.secondsLeft.takeIf { position.round < plan.rounds }
-    Finished -> null
-}?.takeIf { it in 1..WARNING_SECONDS }
+fun warningSecond(
+    plan: WorkoutPlan,
+    position: WorkoutPosition,
+): Int? =
+    when (position) {
+        is InPrep -> position.secondsLeft
+        is InRound -> position.secondsLeft.takeIf { position.round < plan.rounds }
+        Finished -> null
+    }?.takeIf { it in 1..WARNING_SECONDS }
 
-fun isSpecialRound(round: Int, specialEnabled: Boolean, specialEvery: Int): Boolean =
-    specialEnabled && specialEvery > 0 && round % specialEvery == 0
+fun isSpecialRound(
+    round: Int,
+    specialEnabled: Boolean,
+    specialEvery: Int,
+): Boolean = specialEnabled && specialEvery > 0 && round % specialEvery == 0
 
-fun isSpecialWarningDue(plan: WorkoutPlan, position: WorkoutPosition): Boolean =
+fun isSpecialWarningDue(
+    plan: WorkoutPlan,
+    position: WorkoutPosition,
+): Boolean =
     position is InRound &&
         position.round < plan.rounds &&
         position.progress >= SPECIAL_WARNING_FRACTION &&
