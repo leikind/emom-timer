@@ -1,5 +1,6 @@
 package be.profy.emom.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -76,6 +77,7 @@ fun WorkoutScreen(
 
     var showStats by rememberSaveable { mutableStateOf(false) }
     var showStopConfirm by rememberSaveable { mutableStateOf(false) }
+    BackHandler { showStopConfirm = true }
 
     // Bumped on every sound toggle so the speaker icon flashes again on repeated taps.
     var soundTapCount by remember { mutableStateOf(0) }
