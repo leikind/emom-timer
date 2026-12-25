@@ -20,6 +20,8 @@
     <string name="workout_complete">ව්‍යායාමය අවසන්!</string>
     <string name="all_time_stats">සමස්ත සංඛ්‍යාලේඛන</string>
     <string name="done">හරි</string>
+    <string name="notification_channel">ව්‍යායාම කාල ගණකය</string>
+    <string name="notification_round">වටය %1$s / %2$s</string>
 
     <plurals name="workouts_count">
         <item quantity="one">ව්‍යායාම %1$d</item>

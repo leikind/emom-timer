@@ -20,6 +20,8 @@
     <string name="workout_complete">Training voltooid!</string>
     <string name="all_time_stats">Totale statistieken</string>
     <string name="done">Klaar</string>
+    <string name="notification_channel">Trainingstimer</string>
+    <string name="notification_round">Ronde %1$s / %2$s</string>
 
     <plurals name="workouts_count">
         <item quantity="one">%1$d training</item>

@@ -20,6 +20,8 @@
     <string name="workout_complete">Trening ukończony!</string>
     <string name="all_time_stats">Łączne statystyki</string>
     <string name="done">Gotowe</string>
+    <string name="notification_channel">Minutnik treningu</string>
+    <string name="notification_round">Runda %1$s / %2$s</string>
 
     <plurals name="workouts_count">
         <item quantity="one">%1$d trening</item>

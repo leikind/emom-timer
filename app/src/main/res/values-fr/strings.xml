@@ -20,6 +20,8 @@
     <string name="workout_complete">Séance terminée !</string>
     <string name="all_time_stats">Statistiques globales</string>
     <string name="done">Terminé</string>
+    <string name="notification_channel">Minuteur d’entraînement</string>
+    <string name="notification_round">Round %1$s / %2$s</string>
 
     <plurals name="workouts_count">
         <item quantity="one">%1$d entraînement</item>

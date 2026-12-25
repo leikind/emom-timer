@@ -6,6 +6,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import be.profy.emom.audio.SignalPlayer
 import be.profy.emom.data.PrefsRepository
+import be.profy.emom.timer.WorkoutBackground
+import be.profy.emom.timer.WorkoutStatus
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +44,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
 
     private val prefs = PrefsRepository(application)
     private val signalPlayer = SignalPlayer()
+    private val background = WorkoutBackground(application)
 
     private val _uiState = MutableStateFlow(
         UiState(
@@ -128,6 +131,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
                 isPaused = false,
             )
         }
+        background.start(PREP_MS, PREP_MS + minutes * roundDurationMs)
         runTimerLoop()
     }
 
@@ -222,12 +226,14 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
                     prepSecondsLeft = 0,
                 )
             }
+            background.show(status(), roundDurationMs)
             return
         }
 
         val nextMinute = state.currentMinute + 1
         if (nextMinute > state.totalMinutes) {
             timerJob?.cancel()
+            background.stop()
             val completedMinutes = (state.totalMinutes * roundDurationMs / 60_000f).roundToInt()
             prefs.recordCompletedWorkout(completedMinutes)
             _uiState.update {
@@ -243,6 +249,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
             playStartTone()
             phaseDeadline = now + roundDurationMs
             _uiState.update { it.copy(currentMinute = nextMinute, minuteProgress = 0f, minuteSecondsElapsed = 0, minuteSecondsLeft = 0) }
+            background.show(status(), roundDurationMs)
         }
     }
 
@@ -257,6 +264,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         if (state.phase !in ACTIVE_PHASES || state.isPaused) return
         pausedAt = SystemClock.elapsedRealtime()
         _uiState.update { it.copy(isPaused = true) }
+        background.pause(status())
     }
 
     fun resume() {
@@ -264,10 +272,27 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
         val pausedDuration = SystemClock.elapsedRealtime() - pausedAt
         phaseDeadline += pausedDuration
         _uiState.update { it.copy(isPaused = false) }
+        val leftMs = phaseDeadline - SystemClock.elapsedRealtime()
+        background.resume(status(), leftMs, leftMs + roundsAfterCurrentPhase() * roundDurationMs)
+    }
+
+    private fun status(): WorkoutStatus {
+        val state = _uiState.value
+        return if (state.phase == Phase.PREP) {
+            WorkoutStatus.Prep
+        } else {
+            WorkoutStatus.Round(state.currentMinute, state.totalMinutes)
+        }
+    }
+
+    private fun roundsAfterCurrentPhase(): Int {
+        val state = _uiState.value
+        return if (state.phase == Phase.PREP) state.totalMinutes else state.totalMinutes - state.currentMinute
     }
 
     fun stop() {
         timerJob?.cancel()
+        background.stop()
         warnedSeconds.clear()
         specialAnnounced = false
         _uiState.value = freshSetupState()
@@ -291,6 +316,7 @@ class EmomViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         timerJob?.cancel()
+        background.stop()
         signalPlayer.release()
     }
 

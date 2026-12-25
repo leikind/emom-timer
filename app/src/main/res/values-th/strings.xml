@@ -20,6 +20,8 @@
     <string name="workout_complete">ออกกำลังกายเสร็จแล้ว!</string>
     <string name="all_time_stats">สถิติทั้งหมด</string>
     <string name="done">เสร็จสิ้น</string>
+    <string name="notification_channel">ตัวจับเวลาออกกำลังกาย</string>
+    <string name="notification_round">รอบ %1$s / %2$s</string>
 
     <plurals name="workouts_count">
         <item quantity="other">ออกกำลังกาย %1$d ครั้ง</item>

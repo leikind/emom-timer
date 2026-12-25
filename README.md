@@ -13,6 +13,7 @@ A minimal Android EMOM (Every Minute On the Minute) interval timer, written in K
 - Pause / resume / stop during a workout.
 - Lifetime stats (workouts completed and total minutes trained), shown by tapping the progress stripe.
 - Screen stays on while a workout is running.
+- The workout and its sounds go on in the background or with the screen off; a notification shows the round and the time left. Android asks once for permission to show it. If you refuse, the timer still works.
 - Languages: English, Belarusian, Burmese, Dutch, French, German, Polish, Russian, Sinhala, Thai and Ukrainian. The app follows the phone's language; on Android 13 and later it can also be set per app.
 
 The setup screen shows the app version and author.

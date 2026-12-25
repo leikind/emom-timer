@@ -1,5 +1,10 @@
 package be.profy.emom.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -7,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import be.profy.emom.viewmodel.EmomViewModel
 import be.profy.emom.viewmodel.Phase
@@ -14,6 +21,16 @@ import be.profy.emom.viewmodel.Phase
 @Composable
 fun EmomApp(viewModel: EmomViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
+    fun start() {
+        val needsAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        if (needsAsk) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        viewModel.start()
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -31,7 +48,7 @@ fun EmomApp(viewModel: EmomViewModel = viewModel()) {
                 onSpecialNameChange = viewModel::onSpecialNameChange,
                 specialEvery = uiState.specialEvery,
                 onSpecialEveryChange = viewModel::onSpecialEveryChange,
-                onStart = viewModel::start,
+                onStart = ::start,
             )
 
             Phase.PREP, Phase.RUNNING -> WorkoutScreen(

@@ -20,6 +20,8 @@
     <string name="workout_complete">Тренировка завершена!</string>
     <string name="all_time_stats">За всё время</string>
     <string name="done">Готово</string>
+    <string name="notification_channel">Таймер тренировки</string>
+    <string name="notification_round">Раунд %1$s / %2$s</string>
 
     <plurals name="workouts_count">
         <item quantity="one">%1$d тренировка</item>

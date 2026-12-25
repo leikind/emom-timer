@@ -20,6 +20,8 @@
     <string name="workout_complete">လေ့ကျင့်ခန်း ပြီးပါပြီ!</string>
     <string name="all_time_stats">စုစုပေါင်း စာရင်းအင်း</string>
     <string name="done">ပြီးပြီ</string>
+    <string name="notification_channel">လေ့ကျင့်ခန်း အချိန်တိုင်းကိရိယာ</string>
+    <string name="notification_round">အချီ %1$s / %2$s</string>
 
     <plurals name="workouts_count">
         <item quantity="other">လေ့ကျင့်ခန်း %1$s ကြိမ်</item>

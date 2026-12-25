@@ -25,6 +25,8 @@
     <string name="workout_complete">Workout complete!</string>
     <string name="all_time_stats">All-time stats</string>
     <string name="done">Done</string>
+    <string name="notification_channel">Workout timer</string>
+    <string name="notification_round">Round %1$s / %2$s</string>
 
     <plurals name="workouts_count">
         <item quantity="one">%1$d workout</item>
