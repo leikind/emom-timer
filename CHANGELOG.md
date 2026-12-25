@@ -12,6 +12,7 @@
 - The app now follows the phone's language, with translations into Belarusian, Burmese, Dutch, French, German, Polish, Russian, Sinhala, Thai and Ukrainian; on Android 13 and later the language can also be set for this app alone
 - Helper scripts in `bin/`: install on a phone, run in the emulator, run the tests and lint, and build a signed App Bundle for Google Play
 - Going back during a workout now asks before stopping it
+- The status bar icons are now readable when the phone uses the light theme
 - The app now targets Android 17 and is built with current tools and libraries; on tablets it can rotate, and the workout screen fits a low landscape window
 - The application ID is now `be.profy.emom`, so this version installs as a new app next to the old one and starts with default settings
 
