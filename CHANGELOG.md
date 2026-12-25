@@ -10,6 +10,7 @@
 - The first setup field is now called "Number of rounds", which is what it always set
 - The finish screen now shows the real length of the workout instead of its number of rounds
 - The app now follows the phone's language, with translations into Belarusian, Burmese, Dutch, French, German, Polish, Russian, Sinhala, Thai and Ukrainian; on Android 13 and later the language can also be set for this app alone
+- Helper scripts in `bin/`: install on a phone, run in the emulator, run the tests and lint, and build a signed App Bundle for Google Play
 - The application ID is now `be.profy.emom`, so this version installs as a new app next to the old one and starts with default settings
 
 ## 1.0 - 2026-09-08
